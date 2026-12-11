@@ -170,5 +170,113 @@ window.sbClient = window.supabase.createClient(
   'sb_publishable_BzXfnwyj5bi12OP4Sqr7pQ_qVxPH9D9'
 );
 </script>
+ <div id="hamyarak-auth" style="position:fixed;inset:0;z-index:99999;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:tahoma">
+  <div style="background:white;padding:25px;border-radius:18px;width:100%;max-width:380px;box-shadow:0 5px 25px #0001">
+    <h2 style="text-align:center">همیارک 🌱</h2>
+    <p style="text-align:center">ورود یا ساخت حساب کاربری</p>
+
+    <input id="ha-email" type="email" placeholder="ایمیل" autocomplete="email" style="width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px">
+
+    <input id="ha-password" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px">
+
+    <button id="ha-login" type="button" style="width:100%;padding:13px;margin-top:10px;background:#2563eb;color:white;border:0;border-radius:9px">ورود</button>
+
+    <button id="ha-signup" type="button" style="width:100%;padding:13px;margin-top:8px;background:#e8eefc;color:#1746a2;border:0;border-radius:9px">ساخت حساب جدید</button>
+
+    <p id="ha-message" style="font-size:13px;line-height:2"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const client=window.sbClient;
+  const panel=document.getElementById('hamyarak-auth');
+  const message=document.getElementById('ha-message');
+  const email=document.getElementById('ha-email');
+  const password=document.getElementById('ha-password');
+  const login=document.getElementById('ha-login');
+  const signup=document.getElementById('ha-signup');
+
+  function say(text){
+    message.textContent=text;
+  }
+
+  function busy(value){
+    login.disabled=value;
+    signup.disabled=value;
+  }
+
+  if(!client){
+    say('اتصال به سرور برقرار نشد. صفحه را دوباره بارگذاری کنید.');
+    return;
+  }
+
+  async function run(action){
+    const mail=email.value.trim().toLowerCase();
+    const pass=password.value;
+
+    if(!mail || !email.checkValidity()){
+      say('لطفاً ایمیل معتبر وارد کنید.');
+      return;
+    }
+
+    if(pass.length<8){
+      say('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+      return;
+    }
+
+    busy(true);
+    say('لطفاً صبر کنید...');
+
+    try{
+      if(action==='login'){
+        const {error}=await client.auth.signInWithPassword({
+          email:mail,
+          password:pass
+        });
+
+        if(error) throw error;
+
+        panel.style.display='none';
+      }else{
+        const {data,error}=await client.auth.signUp({
+          email:mail,
+          password:pass,
+          options:{
+            emailRedirectTo:window.location.origin + window.location.pathname
+          }
+        });
+
+        if(error) throw error;
+
+        if(data.session){
+          panel.style.display='none';
+        }else{
+          say('حساب ساخته شد. ایمیلت را بررسی کن و ثبت‌نام را تأیید کن.');
+        }
+      }
+    }catch(error){
+      say('خطا: '+(error.message || 'لطفاً دوباره تلاش کن.'));
+    }finally{
+      busy(false);
+    }
+  }
+
+  login.onclick=()=>run('login');
+  signup.onclick=()=>run('signup');
+
+  client.auth.getSession().then(({data,error})=>{
+    if(error){
+      say('بررسی وضعیت ورود ناموفق بود. دوباره تلاش کن.');
+      return;
+    }
+    if(data.session){
+      panel.style.display='none';
+    }
+  }).catch(()=>{
+    say('ارتباط با سرور برقرار نشد.');
+  });
+})();
+</script>
 </body>
 </html>
