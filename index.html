@@ -278,5 +278,141 @@ window.sbClient = window.supabase.createClient(
   });
 })();
 </script>
+ <script>
+(function(){
+  const client=window.sbClient;
+  if(!client)return;
+
+  const keys=['contents','plans','campaigns'];
+  let activeUser=null;
+  let timer=null;
+
+  const status=document.createElement('div');
+  status.style.cssText='position:fixed;bottom:10px;left:10px;right:10px;z-index:100001;background:#173c35;color:white;padding:10px;border-radius:10px;text-align:center;font-size:13px';
+  status.textContent='در حال آماده‌سازی همگام‌سازی...';
+  document.body.appendChild(status);
+
+  const nativeSet=Storage.prototype.setItem;
+
+  async function syncUser(user){
+    if(!user || activeUser===user.id)return;
+    activeUser=user.id;
+    status.textContent='در حال همگام‌سازی اطلاعات...';
+
+    try{
+      const owner=localStorage.getItem('hamyarak_owner');
+
+      if(owner && owner!==user.id){
+        keys.forEach(k=>nativeSet.call(localStorage,'hamyarak_'+k,'[]'));
+      }
+
+      const {data:row,error}=await client
+        .from('user_data')
+        .select('data')
+        .eq('user_id',user.id)
+        .maybeSingle();
+
+      if(error)throw error;
+
+      if(row){
+        const cloud=row.data||{};
+        let changed=false;
+
+        keys.forEach(k=>{
+          const remote=JSON.stringify(Array.isArray(cloud[k])?cloud[k]:[]);
+          const local=localStorage.getItem('hamyarak_'+k)||'[]';
+          if(local!==remote){
+            nativeSet.call(localStorage,'hamyarak_'+k,remote);
+            changed=true;
+          }
+        });
+
+        nativeSet.call(localStorage,'hamyarak_owner',user.id);
+
+        if(changed){
+          status.textContent='اطلاعات ابری دریافت شد؛ صفحه در حال تازه‌سازی است...';
+          location.reload();
+          return;
+        }
+      }else{
+        const saved={};
+        keys.forEach(k=>{
+          try{
+            saved[k]=JSON.parse(localStorage.getItem('hamyarak_'+k)||'[]');
+          }catch{
+            saved[k]=[];
+          }
+        });
+
+        const {error:saveError}=await client
+          .from('user_data')
+          .upsert({
+            user_id:user.id,
+            data:saved,
+            updated_at:new Date().toISOString()
+          },{onConflict:'user_id'});
+
+        if(saveError)throw saveError;
+        nativeSet.call(localStorage,'hamyarak_owner',user.id);
+      }
+
+      status.textContent='اطلاعات با موفقیت در فضای ابری ذخیره شد.';
+    }catch(error){
+      activeUser=null;
+      status.textContent='همگام‌سازی ناموفق بود. اتصال را بررسی کن.';
+      console.error('Hamyarak sync:',error);
+    }
+  }
+
+  Storage.prototype.setItem=function(key,value){
+    nativeSet.call(this,key,value);
+
+    if(this===localStorage && keys.some(k=>key==='hamyarak_'+k) && activeUser){
+      clearTimeout(timer);
+      timer=setTimeout(async()=>{
+        try{
+          const saved={};
+          keys.forEach(k=>{
+            try{
+              saved[k]=JSON.parse(localStorage.getItem('hamyarak_'+k)||'[]');
+            }catch{
+              saved[k]=[];
+            }
+          });
+
+          const {error}=await client
+            .from('user_data')
+            .upsert({
+              user_id:activeUser,
+              data:saved,
+              updated_at:new Date().toISOString()
+            },{onConflict:'user_id'});
+
+          if(error)throw error;
+          status.textContent='تغییرات در فضای ابری ذخیره شد.';
+        }catch(error){
+          status.textContent='ذخیره ابری انجام نشد؛ اتصال را بررسی کن.';
+          console.error('Hamyarak save:',error);
+        }
+      },900);
+    }
+  };
+
+  client.auth.getSession().then(({data,error})=>{
+    if(error){
+      status.textContent='بررسی ورود ناموفق بود.';
+      return;
+    }
+    if(data.session)syncUser(data.session.user);
+    else status.textContent='برای همگام‌سازی وارد حساب شو.';
+  });
+
+  client.auth.onAuthStateChange((event,session)=>{
+    if(session && session.user){
+      setTimeout(()=>syncUser(session.user),0);
+    }
+  });
+})();
+</script>
 </body>
 </html>
