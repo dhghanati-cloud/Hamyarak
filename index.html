@@ -422,5 +422,32 @@ statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
   });
 })();
 </script>
+ <script>
+(function(){
+const btn = document.getElementById('ha-logout');
+if (!btn) return;
+
+btn.addEventListener('click', async function(){
+btn.disabled = true;
+const message = document.getElementById('ha-message');
+
+try {
+const { error } = await window.sbClient.auth.signOut();
+if (error) throw error;
+
+const panel = document.getElementById('hamyarak-auth');
+if (panel) panel.style.display = '';
+
+if (message) {
+message.textContent = 'از حساب خارج شدی. برای ورود دوباره ایمیل و رمزت را وارد کن.';
+}
+} catch (error) {
+if (message) message.textContent = 'خروج انجام نشد؛ دوباره تلاش کن.';
+} finally {
+btn.disabled = false;
+}
+});
+})();
+</script>
 </body>
 </html>
