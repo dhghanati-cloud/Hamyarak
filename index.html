@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14243a">
+<title>همیارک | دستیار هوشمند کسب‌وکار</title>
+<style>
+:root{--navy:#14243a;--navy2:#203b58;--teal:#25b7a5;--bg:#f3f6fa;--card:#fff;--text:#172638;--muted:#718096;--line:#e6ebf1;--shadow:0 8px 26px #14243a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Vazirmatn",Arial,sans-serif;line-height:1.8}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:88px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 18px 25px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:800;letter-spacing:-1px}.brand small{display:block;color:#b9cadb;font-size:11px;font-weight:400;letter-spacing:0}
+.avatar{width:42px;height:42px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:22px}
+.welcome{margin-top:24px}.welcome .eyebrow{font-size:12px;color:#b9cadb}.welcome h1{font-size:22px;margin:3px 0 4px}.welcome p{font-size:12px;color:#d4dfeb;margin:0}
+main{padding:18px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}.section-head h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-3px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px;box-shadow:var(--shadow)}.stat b{display:block;font-size:21px;color:var(--navy)}.stat span{font-size:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;text-align:right;min-height:112px;box-shadow:var(--shadow);color:var(--text)}.tool:active{transform:scale(.985)}.ico{width:38px;height:38px;border-radius:12px;background:#e8f7f5;display:grid;place-items:center;font-size:20px;margin-bottom:8px}.tool b{display:block;font-size:13px}.tool small{font-size:10px;color:var(--muted)}
+.panel{display:none}.panel.active{display:block}.home.active{display:block}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;color:var(--text);outline:none}textarea{min-height:95px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+.btn{border:0;border-radius:12px;background:var(--teal);color:#062d2a;padding:11px 16px;font-weight:700;font-size:13px}.btn.secondary{background:#e8eef5;color:var(--navy)}.btn.dark{background:var(--navy);color:#fff}.btn.full{width:100%;margin-top:14px}
+.result{white-space:pre-wrap;background:#f7fafc;border:1px dashed #cbd7e3;padding:13px;border-radius:13px;margin-top:13px;font-size:13px;min-height:50px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item b{font-size:13px}.item small{display:block;color:var(--muted);font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.navbtn{border:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 2px;border-radius:11px}.navbtn span{display:block;font-size:19px}.navbtn.active{background:#e8f7f5;color:#087e73;font-weight:700}
+.back{border:0;background:transparent;color:#fff;font-size:12px;padding:0}.empty{color:var(--muted);font-size:12px;text-align:center;padding:20px 8px}
+.toast{position:fixed;bottom:85px;left:16px;right:16px;max-width:500px;margin:auto;background:#172638;color:white;padding:11px 14px;border-radius:12px;font-size:12px;display:none;z-index:9}
+footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
+@media(min-width:600px){main{padding:24px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top"><div class="brand">همیارک<small>دستیار هوشمند کسب‌وکار شما</small></div><div class="avatar">✦</div></div>
+ <div class="welcome"><div class="eyebrow">فضای کاری شما</div><h1 id="greeting">سلام، خوش آمدید 👋</h1><p>ایده‌ات را به یک برنامه عملی تبدیل کن.</p></div>
+</header>
+<main>
+<section id="home" class="panel home active">
+ <div class="section-head"><h2>نمای کلی</h2><span class="hint" id="today"></span></div>
+ <div class="stats">
+  <div class="stat"><b id="statContent">۰</b><span>محتوای ساخته‌شده</span></div>
+  <div class="stat"><b id="statPlans">۰</b><span>برنامه ذخیره‌شده</span></div>
+  <div class="stat"><b id="statCampaigns">۰</b><span>کمپین ساخته‌شده</span></div>
+ </div>
+ <div class="section-head" style="margin-top:23px"><h2>ابزارهای همیارک</h2><span class="hint">برای شروع انتخاب کن</span></div>
+ <div class="grid">
+  <button class="tool" data-open="writer"><div class="ico">✍️</div><b>کارخانه تولید محتوا</b><small>کپشن، تبلیغ و معرفی محصول</small></button>
+  <button class="tool" data-open="campaign"><div class="ico">🚀</div><b>کمپین‌ساز</b><small>ساخت بسته تبلیغاتی کامل</small></button>
+  <button class="tool" data-open="calendar"><div class="ico">🗓️</div><b>تقویم محتوا</b><small>برنامه‌ریزی و ذخیره ایده‌ها</small></button>
+  <button class="tool" data-open="analytics"><div class="ico">📊</div><b>تحلیل عملکرد</b><small>ثبت آمار و محاسبه نرخ تعامل</small></button>
+ </div>
+ <div class="card" style="margin-top:14px"><b style="font-size:13px">💡 پیشنهاد همیارک</b><p class="hint">برای شروع، حوزه فعالیتت را در کارخانه محتوا وارد کن و اولین متن اختصاصی کسب‌وکارت را بساز.</p><button class="btn secondary" data-open="writer">شروع تولید محتوا</button></div>
+</section>
+
+<section id="writer" class="panel">
+ <div class="section-head"><h2>✍️ کارخانه تولید محتوا</h2><button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button></div>
+ <div class="card">
+  <label for="business">حوزه فعالیت</label><input id="business" placeholder="مثلاً فروش پوشاک، آموزش زبان، شیرینی خانگی">
+  <label for="topic">موضوع محتوا یا محصول</label><textarea id="topic" placeholder="مثلاً معرفی مانتو بهاره با تخفیف ویژه..."></textarea>
+  <div class="row"><div><label for="tone">لحن متن</label><select id="tone"><option>صمیمی</option><option>رسمی</option><option>هیجان‌انگیز</option><option>حرفه‌ای و تخصصی</option></select></div><div><label for="kind">نوع خروجی</label><select id="kind"><option value="caption">کپشن کانال</option><option value="ad">متن تبلیغاتی</option><option value="product">معرفی محصول</option><option value="poll">نظرسنجی</option></select></div></div>
+  <button class="btn full" id="makeContent">ساخت محتوا</button>
+  <div id="contentResult" class="result" aria-live="polite">خروجی شما اینجا نمایش داده می‌شود.</div>
+  <button class="btn secondary full" id="copyContent">کپی متن</button>
+ </div>
+</section>
+
+<section id="campaign" class="panel">
+ <div class="section-head"><h2>🚀 موتور کمپین‌ساز</h2><button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button></div>
+ <div class="card">
+  <label for="campaignName">محصول یا خدمت</label><input id="campaignName" placeholder="مثلاً محصولات خانگی دست‌ساز">
+  <label for="audience">مخاطب هدف</label><input id="audience" placeholder="مثلاً خانواده‌ها و علاقه‌مندان دکور">
+  <label for="campaignGoal">هدف کمپین</label><select id="campaignGoal"><option>افزایش فروش</option><option>معرفی محصول جدید</option><option>افزایش اعضای کانال</option><option>افزایش تعامل مخاطبان</option></select>
+  <button class="btn full" id="makeCampaign">ساخت بسته کمپین</button>
+  <div id="campaignResult" class="result">با وارد کردن اطلاعات، بسته کمپین ساخته می‌شود.</div>
+  <button class="btn secondary full" id="saveCampaign">ذخیره کمپین در برنامه‌ها</button>
+ </div>
+</section>
+
+<section id="calendar" class="panel">
+ <div class="section-head"><h2>🗓️ تقویم محتوایی</h2><button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button></div>
+ <div class="card">
+  <label for="planTitle">عنوان محتوا</label><input id="planTitle" placeholder="مثلاً معرفی محصول جدید">
+  <div class="row"><div><label for="planDate">تاریخ انتشار</label><input id="planDate" type="date"></div><div><label for="planType">نوع محتوا</label><select id="planType"><option>آموزشی</option><option>تبلیغاتی</option><option>معرفی محصول</option><option>تعامل و نظرسنجی</option><option>سرگرمی</option></select></div></div>
+  <label for="planNote">یادداشت</label><textarea id="planNote" placeholder="توضیحات تکمیلی (اختیاری)"></textarea>
+  <button class="btn full" id="addPlan">ذخیره در تقویم</button>
+ </div>
+ <div class="section-head" style="margin-top:20px"><h2>برنامه‌های ذخیره‌شده</h2></div><div class="card" id="plansList"><div class="empty">هنوز برنامه‌ای ثبت نشده است.</div></div>
+</section>
+
+<section id="analytics" class="panel">
+ <div class="section-head"><h2>📊 تحلیل عملکرد</h2><button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button></div>
+ <div class="card">
+  <p class="hint">آمار هر پست را دستی وارد کن. همیارک نرخ تعامل را محاسبه می‌کند؛ این اطلاعات مستقیماً از ایتا دریافت نمی‌شوند.</p>
+  <label for="views">تعداد بازدید</label><input id="views" type="number" min="0" placeholder="مثلاً ۱۲۰۰">
+  <div class="row"><div><label for="likes">واکنش‌ها</label><input id="likes" type="number" min="0" placeholder="مثلاً ۸۰"></div><div><label for="comments">نظرها</label><input id="comments" type="number" min="0" placeholder="مثلاً ۲۰"></div></div>
+  <label for="clicks">کلیک یا اقدام مخاطب</label><input id="clicks" type="number" min="0" placeholder="مثلاً ۳۰">
+  <button class="btn full" id="analyze">محاسبه عملکرد</button>
+  <div id="analyticsResult" class="result">نتیجه تحلیل اینجا نمایش داده می‌شود.</div>
+ </div>
+</section>
+<footer>همیارک · نسخه آزمایشی مرحله اول · اطلاعات در همین مرورگر ذخیره می‌شود.</footer>
+</main>
+</div>
+<nav><div class="navinner">
+ <button class="navbtn active" data-open="home"><span>⌂</span>خانه</button>
+ <button class="navbtn" data-open="writer"><span>✍</span>تولید محتوا</button>
+ <button class="navbtn" data-open="campaign"><span>🚀</span>کمپین‌ساز</button>
+ <button class="navbtn" data-open="calendar"><span>▦</span>تقویم</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const read=(key,def)=>{try{return JSON.parse(localStorage.getItem('hamyarak_'+key))??def}catch{return def}};
+const write=(key,val)=>localStorage.setItem('hamyarak_'+key,JSON.stringify(val));
+let contents=read('contents',[]), plans=read('plans',[]), campaigns=read('campaigns',[]);
+let latestCampaign='';
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function digits(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+function refresh(){
+ $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
+ $('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div class="item"><b>${escapeHtml(p.title)}</b><small>${escapeHtml(p.date||'بدون تاریخ')} · ${escapeHtml(p.type)}</small>${p.note?`<small>${escapeHtml(p.note)}</small>`:''}<button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="deletePlan(${plans.length-1-i})">حذف</button></div>`).join(''):'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPanel(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.open===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
+$('today').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(new Date());
+$('makeContent').addEventListener('click',()=>{
+ const biz=$('business').value.trim(), topic=$('topic').value.trim(), tone=$('tone').value, kind=$('kind').value;
+ if(!biz||!topic){toast('لطفاً حوزه فعالیت و موضوع را وارد کن.');return}
+ let text='';
+ if(kind==='caption')text=`✨ ${topic}\n\nدر ${biz}، کیفیت و رضایت شما اولویت ماست.\n${tone==='رسمی'?'برای دریافت اطلاعات بیشتر و ثبت سفارش با ما در ارتباط باشید.':'برای اطلاعات بیشتر یا ثبت سفارش، همین حالا پیام بدهید 💬'}\n\n#${biz.replace(/\s+/g,'_')} #معرفی`;
+ if(kind==='ad')text=`📣 یک پیشنهاد ویژه از ${biz}\n\n${topic}\n\n🎯 اگر به دنبال انتخابی مطمئن و کاربردی هستید، این فرصت را از دست ندهید.\n\nبرای دریافت جزئیات و مشاوره، پیام بدهید.\n\n[راه ارتباطی شما]`;
+ if(kind==='product')text=`🛍️ معرفی محصول\n\n${topic}\n\nویژگی‌های پیشنهادی برای تکمیل معرفی:\n• مزیت اصلی محصول: [تکمیل شود]\n• مناسب برای: [مخاطب هدف]\n• شرایط سفارش: [قیمت و نحوه ارسال]\n\nبرای اطلاعات بیشتر با ما در ارتباط باشید.`;
+ if(kind==='poll')text=`📊 دوست داریم نظر شما را بدانیم!\n\nدرباره ${topic} در حوزه ${biz} چه نظری دارید؟\n\n۱) کاملاً موافقم\n۲) تا حدی موافقم\n۳) نظری ندارم\n۴) پیشنهاد دیگری دارم\n\nنظر شما به بهتر شدن خدمات ما کمک می‌کند 🌱`;
+ $('contentResult').textContent=text;contents.push({biz,topic,kind,text,at:Date.now()});write('contents',contents);refresh();toast('محتوا ساخته و ذخیره شد.');
+});
+$('copyContent').addEventListener('click',async()=>{const t=$('contentResult').textContent;if(!t||t.startsWith('خروجی'))return;try{await navigator.clipboard.writeText(t);toast('متن کپی شد.')}catch{toast('امکان کپی خودکار نیست؛ متن را انتخاب و کپی کن.')}});
+$('makeCampaign').addEventListener('click',()=>{
+ const name=$('campaignName').value.trim(),aud=$('audience').value.trim(),goal=$('campaignGoal').value;
+ if(!name||!aud){toast('نام محصول و مخاطب هدف را وارد کن.');return}
+ latestCampaign=`🚀 بسته کمپین همیارک\n\nمحصول/خدمت: ${name}\nمخاطب هدف: ${aud}\nهدف: ${goal}\n\n۱) پیام اصلی کمپین\n${name}؛ انتخابی مناسب برای ${aud}.\n\n۲) متن تبلیغاتی اول\n✨ به دنبال یک انتخاب مناسب هستید؟ ${name} را بشناسید. برای دریافت جزئیات پیام بدهید.\n\n۳) متن تبلیغاتی دوم\n📣 پیشنهاد ما برای ${aud}: ${name}. همین امروز اطلاعات بیشتر را دریافت کنید.\n\n۴) ایده محتوایی هفت‌روزه\nروز ۱: معرفی مسئله مخاطب\nروز ۲: معرفی محصول و ویژگی‌ها\nروز ۳: پاسخ به پرسش‌های پرتکرار\nروز ۴: نمایش فرایند یا پشت صحنه\nروز ۵: نظرسنجی از مخاطبان\nروز ۶: معرفی مزیت و پیشنهاد ویژه\nروز ۷: جمع‌بندی و دعوت به اقدام\n\n۵) ایده تعامل\nاز مخاطبان بپرسید مهم‌ترین معیارشان برای انتخاب ${name} چیست؟\n\n۶) شاخص‌های سنجش\nبازدید، واکنش، پیام‌های دریافتی، کلیک و تعداد سفارش را ثبت کنید.\n\nیادآوری: متن‌ها پیش‌نویس هستند؛ قیمت، ادعاها، لینک و شرایط واقعی را پیش از انتشار بررسی کنید.`;
+ $('campaignResult').textContent=latestCampaign;toast('بسته کمپین ساخته شد.');
+});
+$('saveCampaign').addEventListener('click',()=>{if(!latestCampaign){toast('ابتدا کمپین بساز.');return}campaigns.push({text:latestCampaign,at:Date.now()});write('campaigns',campaigns);refresh();toast('کمپین ذخیره شد.')});
+$('addPlan').addEventListener('click',()=>{
+ const title=$('planTitle').value.trim();if(!title){toast('عنوان محتوا را وارد کن.');return}
+ plans.push({title,date:$('planDate').value,type:$('planType').value,note:$('planNote').value.trim()});write('plans',plans);$('planTitle').value='';$('planNote').value='';refresh();toast('برنامه در تقویم ذخیره شد.');
+});
+window.deletePlan=i=>{plans.splice(i,1);write('plans',plans);refresh();toast('برنامه حذف شد.')};
+$('analyze').addEventListener('click',()=>{
+ const v=Number($('views').value),l=Number($('likes').value),c=Number($('comments').value),k=Number($('clicks').value);
+ if(v<=0||!$('views').value){toast('تعداد بازدید معتبر وارد کن.');return}
+ const engagement=((l+c)/v*100),ctr=(k/v*100);
+ $('analyticsResult').textContent=`📊 نتیجه تحلیل\n\nنرخ تعامل (واکنش + نظر ÷ بازدید): ${engagement.toFixed(2)}٪\nنرخ کلیک (کلیک ÷ بازدید): ${ctr.toFixed(2)}٪\n\n${engagement>=5?'تعامل ثبت‌شده امیدوارکننده است؛ این محتوا را با نمونه‌های دیگر مقایسه کن.': 'برای ارزیابی بهتر، موضوع، زمان انتشار و دعوت به تعامل را در پست بعدی آزمایش کن.'}\n\nاین نتیجه صرفاً بر اساس اعداد واردشده محاسبه شده است.`;
+});
+refresh();
+</script>
+</body>
+</html>
