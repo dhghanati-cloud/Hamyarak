@@ -291,8 +291,14 @@ window.sbClient = window.supabase.createClient(
   status.style.cssText='position:fixed;bottom:10px;left:10px;right:10px;z-index:100001;background:#173c35;color:white;padding:10px;border-radius:10px;text-align:center;font-size:13px';
   status.textContent='در حال آماده‌سازی همگام‌سازی...';
   document.body.appendChild(status);
- status.onclick=()=>status.remove();
-
+ status.style.transition='opacity .4s';
+let statusTimer=null;
+const statusObserver=new MutationObserver(()=>{
+  status.style.opacity='1';
+  clearTimeout(statusTimer);
+  statusTimer=setTimeout(()=>{status.style.opacity='0';},3000);
+});
+statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
   const nativeSet=Storage.prototype.setItem;
 
   async function syncUser(user){
