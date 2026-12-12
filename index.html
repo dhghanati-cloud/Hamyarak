@@ -263,15 +263,14 @@ $('makeContent').addEventListener('click',()=>{
   if(kind==='caption'){
    const title=topic.replace(/[.!؟]+$/,'').trim();
    const key=(biz+' '+topic).toLowerCase()
-    .replace(/ي/g,'ی').replace(/ك/g,'ک');
-
+    .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\sـ]+/g,' ');
    const has=words=>words.some(w=>key.includes(w));
 
-   const isHamyarak=has(['همیارک']);
+   const isHamyarak=key.includes('همیارک');
    const isEducation=has(['آموزش','یادگیری','دوره','کلاس','زبان','مهارت']);
    const isFashion=has(['لباس','پوشاک','مانتو','کفش','کیف','مزون','استایل']);
    const isFood=has(['غذا','شیرینی','کیک','رستوران','خوراکی','قنادی']);
-   const isTech=has(['نرم افزار','نرم‌افزار','اپلیکیشن','فناوری','برنامه','سامانه','دیجیتال']);
+   const isTech=has(['نرم افزار','اپلیکیشن','فناوری','برنامه','سامانه','دیجیتال']);
    const isBeauty=has(['زیبایی','پوست','مو','آرایش','سالن','ناخن']);
    const isService=has(['خدمات','مشاوره','تعمیر','فروشگاه','کسب و کار']);
 
