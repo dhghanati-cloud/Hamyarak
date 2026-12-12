@@ -232,6 +232,10 @@ window.deleteArchivedContent=function(index){
 document.getElementById('profileName').value = profileData.name || '';
 document.getElementById('profileUsername').value = profileData.username || '';
 document.getElementById('profileBio').value = profileData.bio || '';
+ if (profileData.avatar) {
+  document.getElementById('profilePreview').innerHTML =
+    '<img src="' + profileData.avatar + '" style="width:120px;height:120px;object-fit:cover;border-radius:50%;">';
+}
  
 document.getElementById('profileAvatar').addEventListener('change', function(){
   const file = this.files[0];
