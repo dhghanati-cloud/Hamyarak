@@ -67,6 +67,20 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
   <div id="contentResult" class="result" aria-live="polite">خروجی شما اینجا نمایش داده می‌شود.</div>
   <button class="btn secondary full" id="copyContent">کپی متن</button>
  </div>
+ 
+<div class="card" id="contentArchive" style="margin-top:20px">
+  <div class="section-head">
+    <h2>آرشیو محتواهای من</h2>
+    <span class="hint" id="archiveCount">۰ محتوا</span>
+  </div>
+  <p class="hint" style="margin:8px 0 14px">
+    متن‌های ساخته‌شده را ببین، باز کن، کپی کن یا در صورت نیاز حذف کن.
+  </p>
+  <div id="contentArchiveList">
+    <div class="empty">در حال نمایش محتواهای ذخیره‌شده...</div>
+  </div>
+</div>
+
 </section>
 
 <section id="campaign" class="panel">
@@ -129,9 +143,64 @@ let contents=read('contents',[]), plans=read('plans',[]), campaigns=read('campai
 let latestCampaign='';
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function digits(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+ 
+function renderContentArchive(){
+ const list=$('contentArchiveList');
+ const count=$('archiveCount');
+ if(!list||!count)return;
+
+ count.textContent=digits(contents.length)+' محتوا';
+
+ if(!contents.length){
+  list.innerHTML='<div class="empty">هنوز محتوایی ذخیره نشده است.</div>';
+  return;
+ }
+
+ list.innerHTML=contents.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
+  const title=String(item.topic||item.biz||'محتوای بدون عنوان');
+  const date=item.at?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at)):'تاریخ نامشخص';
+  return `<details class="item" style="margin-bottom:10px;padding:12px">
+   <summary style="cursor:pointer">
+    <b>${escapeHtml(title)}</b>
+    <small style="display:block;margin-top:6px">${escapeHtml(date)}</small>
+   </summary>
+   <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-height:2;margin:14px 0">${escapeHtml(item.text||'متنی برای این محتوا ثبت نشده است.')}</pre>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button class="btn secondary" onclick="window.copyArchivedContent(${index})">کپی متن</button>
+    <button class="btn secondary" onclick="window.deleteArchivedContent(${index})">حذف محتوا</button>
+   </div>
+  </details>`;
+ }).join('');
+}
+
+window.copyArchivedContent=async function(index){
+ const item=contents[index];
+ if(!item||!item.text){
+  toast('متنی برای کپی وجود ندارد.');
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(item.text);
+  toast('متن با موفقیت کپی شد.');
+ }catch(error){
+  window.prompt('متن را انتخاب و کپی کن:',item.text);
+ }
+};
+
+window.deleteArchivedContent=function(index){
+ if(!Number.isInteger(index)||index<0||index>=contents.length)return;
+ if(!window.confirm('آیا مطمئنی می‌خواهی این محتوا را حذف کنی؟'))return;
+
+ contents.splice(index,1);
+ write('contents',contents);
+ refresh();
+ toast('محتوا حذف شد.');
+};
+
 function refresh(){
  $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
  $('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div class="item"><b>${escapeHtml(p.title)}</b><small>${escapeHtml(p.date||'بدون تاریخ')} · ${escapeHtml(p.type)}</small>${p.note?`<small>${escapeHtml(p.note)}</small>`:''}<button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="deletePlan(${plans.length-1-i})">حذف</button></div>`).join(''):'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+ renderContentArchive();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openPanel(id){
