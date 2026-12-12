@@ -52,6 +52,7 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
   <button class="tool" data-open="campaign"><div class="ico">🚀</div><b>کمپین‌ساز</b><small>ساخت بسته تبلیغاتی کامل</small></button>
   <button class="tool" data-open="calendar"><div class="ico">🗓️</div><b>تقویم محتوا</b><small>برنامه‌ریزی و ذخیره ایده‌ها</small></button>
   <button class="tool" data-open="analytics"><div class="ico">📊</div><b>تحلیل عملکرد</b><small>ثبت آمار و محاسبه نرخ تعامل</small></button>
+  <button class="tool" data-open="profile"><div class="ico">👤</div><b>پروفایل من</b><small>اطلاعات شخصی و تصویر نمایه</small></button>
  </div>
  <div class="card" style="margin-top:14px"><b style="font-size:13px">💡 پیشنهاد همیارک</b><p class="hint">برای شروع، حوزه فعالیتت را در کارخانه محتوا وارد کن و اولین متن اختصاصی کسب‌وکارت را بساز.</p><button class="btn secondary" data-open="writer">شروع تولید محتوا</button></div>
  <button class="btn secondary full" id="ha-logout" style="margin-top:14px">خروج از حساب کاربری</button>
@@ -115,6 +116,30 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
   <label for="clicks">کلیک یا اقدام مخاطب</label><input id="clicks" type="number" min="0" placeholder="مثلاً ۳۰">
   <button class="btn full" id="analyze">محاسبه عملکرد</button>
   <div id="analyticsResult" class="result">نتیجه تحلیل اینجا نمایش داده می‌شود.</div>
+ </div>
+</section>
+ <section id="profile" class="panel">
+ <div class="section-head">
+  <h2>👤 پروفایل من</h2>
+  <button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button>
+ </div>
+ <div class="card">
+  <label for="profileName">نام نمایشی</label>
+  <input id="profileName" type="text" placeholder="نام خودت را وارد کن">
+
+  <label for="profileUsername">نام کاربری</label>
+  <input id="profileUsername" type="text" placeholder="مثلاً hamyarak_user">
+
+  <label for="profileBio">درباره من</label>
+  <textarea id="profileBio" rows="3" placeholder="چند جمله درباره فعالیتت بنویس"></textarea>
+
+  <label for="profileAvatar">تصویر نمایه</label>
+  <input id="profileAvatar" type="file" accept="image/*">
+
+  <div id="profilePreview" class="result">پیش‌نمایش تصویر نمایه</div>
+
+  <button class="btn full" id="saveProfile">ذخیره اطلاعات پروفایل</button>
+  <div id="profileMessage" class="hint"></div>
  </div>
 </section>
 <footer>همیارک · نسخه آزمایشی مرحله اول · اطلاعات در همین مرورگر ذخیره می‌شود.</footer>
@@ -196,6 +221,28 @@ window.deleteArchivedContent=function(index){
  refresh();
  toast('محتوا حذف شد.');
 };
+ const profileData = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('hamyarak_profile') || '{}');
+  } catch {
+    return {};
+  }
+})();
+
+document.getElementById('profileName').value = profileData.name || '';
+document.getElementById('profileUsername').value = profileData.username || '';
+document.getElementById('profileBio').value = profileData.bio || '';
+
+document.getElementById('saveProfile').addEventListener('click', () => {
+  const profile = {
+    name: document.getElementById('profileName').value.trim(),
+    username: document.getElementById('profileUsername').value.trim(),
+    bio: document.getElementById('profileBio').value.trim()
+  };
+
+  localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
+  document.getElementById('profileMessage').textContent = 'اطلاعات پروفایل ذخیره شد.';
+});
 
 function refresh(){
  $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
@@ -795,6 +842,7 @@ window.sbClient = window.supabase.createClient(
   if(!client)return;
 
   const keys=['contents','plans','campaigns'];
+ const profileKey='hamyarak_profile';
   let activeUser=null;
   let timer=null;
 
@@ -834,6 +882,7 @@ statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
 
       if(row){
         const cloud=row.data||{};
+       nativeSet.call(localStorage,profileKey,JSON.stringify(cloud.profile||{}));
         let changed=false;
 
         keys.forEach(k=>{
@@ -861,6 +910,11 @@ statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
             saved[k]=[];
           }
         });
+               try{
+          saved.profile=JSON.parse(localStorage.getItem(profileKey)||'{}');
+        }catch{
+          saved.profile={};
+        }
 
         const {error:saveError}=await client
           .from('user_data')
@@ -885,7 +939,7 @@ statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
   Storage.prototype.setItem=function(key,value){
     nativeSet.call(this,key,value);
 
-    if(this===localStorage && keys.some(k=>key==='hamyarak_'+k) && activeUser){
+    if(this===localStorage && (keys.some(k=>key==='hamyarak_'+k) || key===profileKey) && activeUser){
       clearTimeout(timer);
       timer=setTimeout(async()=>{
         try{
@@ -897,6 +951,11 @@ statusObserver.observe(status,{childList:true,characterData:true,subtree:true});
               saved[k]=[];
             }
           });
+                   try{
+            saved.profile=JSON.parse(localStorage.getItem(profileKey)||'{}');
+          }catch{
+            saved.profile={};
+          }
 
           const {error}=await client
             .from('user_data')
