@@ -113,6 +113,14 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
  <button class="navbtn" data-open="calendar"><span>▦</span>تقویم</button>
 </div></nav>
 <div class="toast" id="toast"></div>
+ <script>
+window.addEventListener('error', function(e) {
+  alert('خطای برنامه: ' + e.message + ' | خط: ' + e.lineno);
+});
+window.addEventListener('unhandledrejection', function(e) {
+  alert('خطای برنامه: ' + e.reason);
+});
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const read=(key,def)=>{try{return JSON.parse(localStorage.getItem('hamyarak_'+key))??def}catch{return def}};
