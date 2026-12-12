@@ -245,10 +245,42 @@ $('makeContent').addEventListener('click',()=>{
 
  const tips=categoryTips[category]||categoryTips['کسب‌وکار و خدمات'];
 
- const hashtags=[...new Set([
-  biz,topic.split(/\s+/).slice(0,3).join('_'),category,
-  goal,'کسب_و_کار','همیارک'
- ].map(s=>'#'+String(s).replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g,' ').trim().replace(/\s+/g,'_')).filter(s=>s.length>2))].slice(0,6).join(' ');
+ 
+function makeHashtag(value){
+ const normalized=String(value||'')
+  .replace(/ي/g,'ی')
+  .replace(/ك/g,'ک')
+  .replace(/[\u200cـ]+/g,' ')
+  .replace(/[^\u0621-\u064A\u066E-\u06D3\u06F0-\u06F9a-zA-Z0-9\s]/g,' ')
+  .trim()
+  .replace(/\s+/g,'_')
+  .replace(/^_+|_+$/g,'');
+
+ if(!normalized || normalized.length<2) return '';
+ return '#'+normalized;
+}
+
+const topicWords=topic
+ .replace(/[؛،,.!?؟:()[\]{}"«»]/g,' ')
+ .trim()
+ .split(/\s+/)
+ .filter(w=>w.length>1);
+
+const hashtagCandidates=[
+ makeHashtag('همیارک'),
+ makeHashtag(category),
+ makeHashtag(goal),
+ makeHashtag(biz),
+ makeHashtag(topicWords.slice(0,3).join(' ')),
+ makeHashtag('کسب و کار'),
+ makeHashtag('ایتا')
+];
+
+const hashtags=[...new Set(hashtagCandidates)]
+ .filter(tag=>tag && tag.length<=45)
+ .slice(0,6)
+ .join(' ');
+
 
  const previous=contents.slice(-20).map(x=>norm(x.text||''));
 
@@ -377,7 +409,37 @@ $('makeContent').addEventListener('click',()=>{
    }
 
    text=text.replace(/\n{3,}/g,'\n\n').trim();
+  
+const uniqueLines=[];
+const seenLines=new Set();
+
+for(const rawLine of text.split('\n')){
+ let line=rawLine
+  .replace(/[ \t]+/g,' ')
+  .replace(/\s+([،؛:!؟,.])/g,'$1')
+  .trim();
+
+ if(!line){
+  if(uniqueLines.length && uniqueLines[uniqueLines.length-1]!==''){
+   uniqueLines.push('');
   }
+  continue;
+ }
+
+ const normalized=line
+  .toLowerCase()
+  .replace(/[يى]/g,'ی')
+  .replace(/ك/g,'ک')
+  .replace(/[\u200cـ\s]+/g,' ')
+  .replace(/[^\u0621-\u064A\u066E-\u06D3a-z0-9 ]/gi,'');
+
+ if(seenLines.has(normalized)) continue;
+
+ seenLines.add(normalized);
+ uniqueLines.push(line);
+}
+
+text=uniqueLines.join('\n').trim();
 
   if(kind==='ad'){
    text=`📣 ${topic}\n\n${opening}\n\n${goalLine}\n\nچرا بررسی این پیشنهاد ارزشمند است؟\n• آشنایی با ویژگی‌ها و جزئیات\n• بررسی تناسب با نیاز شما\n• امکان دریافت راهنمایی پیش از تصمیم‌گیری\n\n📌 اطلاعات واقعی پیشنهاد:\nقیمت: [تکمیل شود]\nشرایط: [تکمیل شود]\nمهلت: [در صورت وجود]\n\n${call}\n\n📩 راه ارتباطی: [آیدی یا شماره تماس]`;
