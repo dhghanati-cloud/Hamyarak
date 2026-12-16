@@ -237,16 +237,65 @@ document.getElementById('profileBio').value = profileData.bio || '';
     '<img src="' + profileData.avatar + '" style="width:120px;height:120px;object-fit:cover;border-radius:50%;">';
 }
  
+let selectedAvatarData = null;
+let avatarReadPending = false;
+
 document.getElementById('profileAvatar').addEventListener('change', function(){
   const file = this.files[0];
+  const message = document.getElementById('profileMessage');
+  const preview = document.getElementById('profilePreview');
+
+  selectedAvatarData = null;
+
   if (!file) return;
 
-  const imageUrl = URL.createObjectURL(file);
-  document.getElementById('profilePreview').innerHTML =
-    '<img src="' + imageUrl + '" style="width:120px;height:120px;object-fit:cover;border-radius:50%;">';
+  if (!file.type.startsWith('image/')) {
+    message.textContent = 'لطفاً یک فایل تصویری انتخاب کن.';
+    this.value = '';
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    message.textContent = 'حجم عکس نباید بیشتر از ۲ مگابایت باشد.';
+    this.value = '';
+    return;
+  }
+
+  avatarReadPending = true;
+  message.textContent = 'در حال آماده‌سازی عکس...';
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+    selectedAvatarData = reader.result;
+    avatarReadPending = false;
+
+    const img = document.createElement('img');
+    img.src = selectedAvatarData;
+    img.style.width = '120px';
+    img.style.height = '120px';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
+
+    preview.replaceChildren(img);
+    message.textContent = 'عکس آماده ذخیره است.';
+  };
+
+  reader.onerror = function(){
+    avatarReadPending = false;
+    message.textContent = 'خواندن عکس ناموفق بود. دوباره تلاش کن.';
+  };
+
+  reader.readAsDataURL(file);
 });
+
 document.getElementById('saveProfile').addEventListener('click', () => {
   const message = document.getElementById('profileMessage');
+
+  if (avatarReadPending) {
+    message.textContent = 'لطفاً صبر کن تا عکس آماده شود.';
+    return;
+  }
 
   const profile = {
     name: document.getElementById('profileName').value.trim(),
@@ -254,15 +303,29 @@ document.getElementById('saveProfile').addEventListener('click', () => {
     bio: document.getElementById('profileBio').value.trim()
   };
 
-  const oldProfile = JSON.parse(
-    localStorage.getItem('hamyarak_profile') || '{}'
-  );
+  let oldProfile = {};
 
-  profile.avatar = oldProfile.avatar || '';
+  try {
+    oldProfile = JSON.parse(
+      localStorage.getItem('hamyarak_profile') || '{}'
+    );
+  } catch {
+    oldProfile = {};
+  }
 
-  localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
+  profile.avatar = selectedAvatarData !== null
+    ? selectedAvatarData
+    : (oldProfile.avatar || '');
 
-  message.textContent = 'اطلاعات پروفایل ذخیره شد.';
+  try {
+    localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
+    selectedAvatarData = null;
+    message.textContent = 'اطلاعات پروفایل و عکس ذخیره شد.';
+  } catch (error) {
+    message.textContent =
+      'ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر کافی نیست.';
+    console.error('Profile save:', error);
+  }
 });
 
 function refresh(){
