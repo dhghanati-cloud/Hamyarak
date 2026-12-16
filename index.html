@@ -267,7 +267,12 @@ function updateProfileHeader(profile) {
 
   if (profile.avatar) {
     const img = document.createElement('img');
-    img.src = profile.avatar;
+if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(profile.avatar)) {
+  img.src = profile.avatar;
+} else {
+  avatar.textContent = '✦';
+  return;
+}
     img.alt = 'تصویر پروفایل';
     img.style.width = '100%';
     img.style.height = '100%';
