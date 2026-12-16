@@ -232,21 +232,21 @@ window.deleteArchivedContent=function(index){
 document.getElementById('profileName').value = profileData.name || '';
 document.getElementById('profileUsername').value = profileData.username || '';
 document.getElementById('profileBio').value = profileData.bio || '';
-if (profileData.avatar) {
-  const preview = document.getElementById('profilePreview');
+const preview = document.getElementById('profilePreview');
 
-  if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(profileData.avatar)) {
-    const img = document.createElement('img');
+if (profileData.avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(profileData.avatar)) {
+  const img = document.createElement('img');
 
-    img.src = profileData.avatar;
-    img.alt = 'تصویر نمایه';
-    img.style.width = '120px';
-    img.style.height = '120px';
-    img.style.objectFit = 'cover';
-    img.style.borderRadius = '50%';
+  img.src = profileData.avatar;
+  img.alt = 'تصویر نمایه';
+  img.style.width = '120px';
+  img.style.height = '120px';
+  img.style.objectFit = 'cover';
+  img.style.borderRadius = '50%';
 
-    preview.replaceChildren(img);
-  }
+  preview.replaceChildren(img);
+} else {
+  preview.textContent = 'پیش‌نمایش تصویر نمایه';
 }
  
 let selectedAvatarData = null;
