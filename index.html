@@ -232,9 +232,21 @@ window.deleteArchivedContent=function(index){
 document.getElementById('profileName').value = profileData.name || '';
 document.getElementById('profileUsername').value = profileData.username || '';
 document.getElementById('profileBio').value = profileData.bio || '';
- if (profileData.avatar) {
-  document.getElementById('profilePreview').innerHTML =
-    '<img src="' + profileData.avatar + '" style="width:120px;height:120px;object-fit:cover;border-radius:50%;">';
+if (profileData.avatar) {
+  const preview = document.getElementById('profilePreview');
+
+  if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(profileData.avatar)) {
+    const img = document.createElement('img');
+
+    img.src = profileData.avatar;
+    img.alt = 'تصویر نمایه';
+    img.style.width = '120px';
+    img.style.height = '120px';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
+
+    preview.replaceChildren(img);
+  }
 }
  
 let selectedAvatarData = null;
