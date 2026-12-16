@@ -239,7 +239,35 @@ document.getElementById('profileBio').value = profileData.bio || '';
  
 let selectedAvatarData = null;
 let avatarReadPending = false;
+function updateProfileHeader(profile) {
+  const greeting = document.getElementById('greeting');
+  const avatar = document.querySelector('.top .avatar');
 
+  if (greeting) {
+    greeting.textContent = profile.name
+      ? `سلام، ${profile.name} 👋`
+      : 'سلام، خوش آمدید 👋';
+  }
+
+  if (!avatar) return;
+
+  avatar.replaceChildren();
+
+  if (profile.avatar) {
+    const img = document.createElement('img');
+    img.src = profile.avatar;
+    img.alt = 'تصویر پروفایل';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = '✦';
+  }
+}
+
+updateProfileHeader(profileData);
 document.getElementById('profileAvatar').addEventListener('change', function(){
   const file = this.files[0];
   const message = document.getElementById('profileMessage');
@@ -318,9 +346,10 @@ document.getElementById('saveProfile').addEventListener('click', () => {
     : (oldProfile.avatar || '');
 
   try {
-    localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
-    selectedAvatarData = null;
-    message.textContent = 'اطلاعات پروفایل و عکس ذخیره شد.';
+localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
+updateProfileHeader(profile);
+selectedAvatarData = null;
+message.textContent = 'اطلاعات پروفایل و عکس ذخیره شد.';
   } catch (error) {
     message.textContent =
       'ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر کافی نیست.';
