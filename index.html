@@ -388,7 +388,37 @@ function openPanel(id){
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
 $('today').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(new Date());
+let settings = document.getElementById('ha-pro-settings');
 
+if (!settings) {
+  settings = document.createElement('div');
+  settings.id = 'ha-pro-settings';
+  settings.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0';
+
+  settings.innerHTML = `
+    <div>
+      <label for="ha-goal">هدف محتوا</label>
+      <select id="ha-goal">
+        <option value="معرفی">معرفی</option>
+        <option value="فروش">فروش</option>
+        <option value="آموزش">آموزش</option>
+        <option value="اعتمادسازی">اعتمادسازی</option>
+        <option value="تعامل">افزایش تعامل</option>
+        <option value="جذب مخاطب">جذب مخاطب</option>
+      </select>
+    </div>
+    <div>
+      <label for="ha-length">اندازه متن</label>
+      <select id="ha-length">
+        <option value="کوتاه">کوتاه</option>
+        <option value="متوسط" selected>متوسط</option>
+        <option value="مفصل">مفصل</option>
+      </select>
+    </div>
+  `;
+
+  $('makeContent').parentNode.insertBefore(settings, $('makeContent'));
+}
 $('makeContent').addEventListener('click',()=>{
  const biz=$('business').value.trim();
  const topic=$('topic').value.trim();
@@ -404,37 +434,6 @@ $('makeContent').addEventListener('click',()=>{
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
  const norm=s=>clean(s).toLowerCase().replace(/[^\u0600-\u06FFa-z0-9]/g,'');
 
- // ساخت تنظیمات حرفه‌ای در صورت نبودن
- let settings=document.getElementById('ha-pro-settings');
-
- if(!settings){
-  settings=document.createElement('div');
-  settings.id='ha-pro-settings';
-  settings.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0';
-
-  settings.innerHTML=`
-   <div>
-    <label for="ha-goal">هدف محتوا</label>
-    <select id="ha-goal">
-     <option value="معرفی">معرفی</option>
-     <option value="فروش">فروش</option>
-     <option value="آموزش">آموزش</option>
-     <option value="اعتمادسازی">اعتمادسازی</option>
-     <option value="تعامل">افزایش تعامل</option>
-     <option value="جذب مخاطب">جذب مخاطب</option>
-    </select>
-   </div>
-   <div>
-    <label for="ha-length">اندازه متن</label>
-    <select id="ha-length">
-     <option value="کوتاه">کوتاه</option>
-     <option value="متوسط" selected>متوسط</option>
-     <option value="مفصل">مفصل</option>
-    </select>
-   </div>`;
-
-  $('makeContent').parentNode.insertBefore(settings,$('makeContent'));
- }
 
  const goal=$('ha-goal').value;
  const length=$('ha-length').value;
