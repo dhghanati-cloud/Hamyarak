@@ -1351,10 +1351,51 @@ ${isHamyarak
 });
 
 $('saveCampaign').addEventListener('click',()=>{if(!latestCampaign){toast('ابتدا کمپین بساز.');return}campaigns.push({text:latestCampaign,at:Date.now()});write('campaigns',campaigns);refresh();toast('کمپین ذخیره شد.')});
+
+let editingPlanIndex = null;
+
 $('addPlan').addEventListener('click',()=>{
- const title=$('planTitle').value.trim();if(!title){toast('عنوان محتوا را وارد کن.');return}
- plans.push({title,date:$('planDate').value,type:$('planType').value,note:$('planNote').value.trim()});write('plans',plans);$('planTitle').value='';$('planNote').value='';refresh();toast('برنامه در تقویم ذخیره شد.');
+ const title=$('planTitle').value.trim();
+ if(!title){toast('عنوان محتوا را وارد کن.');return}
+
+ const plan = {
+  title,
+  date:$('planDate').value,
+  type:$('planType').value,
+  note:$('planNote').value.trim()
+ };
+
+ if(editingPlanIndex !== null){
+  plans[editingPlanIndex] = plan;
+  editingPlanIndex = null;
+  $('addPlan').textContent = 'ذخیره در تقویم';
+  toast('برنامه ویرایش شد.');
+ } else {
+  plans.push(plan);
+  toast('برنامه در تقویم ذخیره شد.');
+ }
+
+ write('plans',plans);
+ $('planTitle').value='';
+ $('planDate').value='';
+ $('planType').selectedIndex=0;
+ $('planNote').value='';
+ refresh();
 });
+
+window.editPlan = i => {
+ const p = plans[i];
+ if(!p) return;
+
+ editingPlanIndex = i;
+ $('planTitle').value = p.title || '';
+ $('planDate').value = p.date || '';
+ $('planType').value = p.type || 'آموزشی';
+ $('planNote').value = p.note || '';
+ $('addPlan').textContent = 'ذخیره ویرایش';
+ $('planTitle').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
 window.deletePlan=i=>{plans.splice(i,1);write('plans',plans);refresh();toast('برنامه حذف شد.')};
 $('analyze').addEventListener('click',()=>{
  const v=Number($('views').value),l=Number($('likes').value),c=Number($('comments').value),k=Number($('clicks').value);
