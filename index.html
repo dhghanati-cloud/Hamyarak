@@ -55,6 +55,63 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
   <button class="tool" data-open="profile"><div class="ico">👤</div><b>پروفایل من</b><small>اطلاعات شخصی و تصویر نمایه</small></button>
  </div>
  <div class="card" style="margin-top:14px"><b style="font-size:13px">💡 پیشنهاد همیارک</b><p class="hint">برای شروع، حوزه فعالیتت را در کارخانه محتوا وارد کن و اولین متن اختصاصی کسب‌وکارت را بساز.</p><button class="btn secondary" data-open="writer">شروع تولید محتوا</button></div>
+ 
+<div id="hamyarak-admin-test" style="display:none; position:static; width:100%; box-sizing:border-box; margin-top:14px; background:#fff; color:#222; padding:16px; border:1px solid #ddd; border-radius:14px; box-shadow:0 2px 8px #0001; direction:rtl; font-size:14px;">
+
+  <h3 style="margin:0 0 14px;">پنل مدیریت همیارک</h3>
+
+  <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>کل کاربران</div>
+      <strong id="admin-total-users" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>کاربران جدید در ۷ روز</div>
+      <strong id="admin-new-users" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>مجموع محتواها</div>
+      <strong id="admin-total-contents" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>مجموع کمپین‌ها</div>
+      <strong id="admin-total-campaigns" style="font-size:24px;">—</strong>
+    </div>
+
+  </div>
+
+  <h4 style="margin:20px 0 10px;">فهرست کاربران</h4>
+
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:right;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th style="padding:9px;">ایمیل</th>
+          <th style="padding:9px;">ثبت‌نام</th>
+          <th style="padding:9px;">آخرین ورود</th>
+          <th style="padding:9px;">محتوا</th>
+          <th style="padding:9px;">کمپین</th>
+        </tr>
+      </thead>
+      <tbody id="admin-users-list">
+        <tr><td colspan="5" style="padding:12px;">هنوز اطلاعاتی دریافت نشده است.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="admin-status" style="margin:12px 0; color:#555;"></div>
+
+  <button id="hamyarak-admin-test-btn" type="button"
+    style="width:100%; padding:11px; border:0; border-radius:9px; background:#2563eb; color:white; font-size:14px;">
+    به‌روزرسانی آمار
+  </button>
+
+</div>
+
  <button class="btn secondary full" id="ha-logout" style="margin-top:14px">خروج از حساب کاربری</button>
 </section>
 
