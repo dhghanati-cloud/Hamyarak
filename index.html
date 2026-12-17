@@ -181,6 +181,45 @@ let latestCampaign='';
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function digits(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
  
+function renderCampaignArchive(){
+ const list=$('campaignArchiveList');
+ const count=$('campaignArchiveCount');
+ if(!list||!count)return;
+
+ count.textContent=digits(campaigns.length)+' کمپین';
+
+ if(!campaigns.length){
+  list.innerHTML='<div class="empty">هنوز کمپینی ذخیره نشده است.</div>';
+  return;
+ }
+
+ list.innerHTML=campaigns.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
+  const date=item.at
+   ?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at))
+   :'تاریخ نامشخص';
+
+  return `<details class="item" style="margin-bottom:10px;padding:12px">
+   <summary style="cursor:pointer">
+    <b>کمپین ${digits(index+1)}</b>
+    <small style="display:block;margin-top:6px">${escapeHtml(date)}</small>
+   </summary>
+   <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-height:2;margin:14px 0">${escapeHtml(item.text||'متنی برای این کمپین ثبت نشده است.')}</pre>
+   <button class="btn secondary" onclick="window.deleteArchivedCampaign(${index})">حذف کمپین</button>
+  </details>`;
+ }).join('');
+}
+
+window.deleteArchivedCampaign=function(index){
+ if(!Number.isInteger(index)||index<0||index>=campaigns.length)return;
+
+ if(!window.confirm('آیا مطمئنی می‌خواهی این کمپین را حذف کنی؟'))return;
+
+ campaigns.splice(index,1);
+ write('campaigns',campaigns);
+ refresh();
+ toast('کمپین حذف شد.');
+};
+
 function renderContentArchive(){
  const list=$('contentArchiveList');
  const count=$('archiveCount');
@@ -424,6 +463,7 @@ function refresh(){
  $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
  $('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div class="item"><b>${escapeHtml(p.title)}</b><small>${escapeHtml(p.date||'بدون تاریخ')} · ${escapeHtml(p.type)}</small>${p.note?`<small>${escapeHtml(p.note)}</small>`:''}<button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="deletePlan(${plans.length-1-i})">حذف</button></div>`).join(''):'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
  renderContentArchive();
+ renderCampaignArchive();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openPanel(id){
