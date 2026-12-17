@@ -265,7 +265,7 @@ window.addEventListener('unhandledrejection', function(e) {
 const $=id=>document.getElementById(id);
 const read=(key,def)=>{try{return JSON.parse(localStorage.getItem('hamyarak_'+key))??def}catch{return def}};
 const write=(key,val)=>localStorage.setItem('hamyarak_'+key,JSON.stringify(val));
-let contents=read('contents',[]), plans=read('plans',[]), campaigns=read('campaigns',[]);
+let contents=read('contents',[]), plans=read('plans',[]), campaigns=read('campaigns',[]), analytics=read('analytics',[]);
 let latestCampaign='';
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function digits(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
