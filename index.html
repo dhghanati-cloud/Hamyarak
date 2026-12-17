@@ -369,7 +369,16 @@ function renderAnalyticsHistory(){
   </div>`;
  }).reverse().join('');
 }
+window.deleteAnalytics=function(index){
+ if(!Number.isInteger(index)||index<0||index>=analytics.length)return;
 
+ if(!window.confirm('آیا مطمئنی می‌خواهی این تحلیل را حذف کنی؟'))return;
+
+ analytics.splice(index,1);
+ write('analytics',analytics);
+ refresh();
+ toast('تحلیل حذف شد.');
+};
 function renderContentArchive(){
  const list=$('contentArchiveList');
  const count=$('archiveCount');
