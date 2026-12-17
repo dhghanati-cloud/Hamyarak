@@ -181,11 +181,18 @@ function renderContentArchive(){
   return;
  }
 
- list.innerHTML=contents.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
+ list.innerHTML=`
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+   <button class="btn secondary" onclick="window.selectAllArchivedContent()">انتخاب همه</button>
+   <button class="btn secondary" onclick="window.deleteSelectedArchivedContent()">حذف موارد انتخاب‌شده</button>
+  </div>
+ ` + contents.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
   const title=String(item.topic||item.biz||'محتوای بدون عنوان');
   const date=item.at?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at)):'تاریخ نامشخص';
+
   return `<details class="item" style="margin-bottom:10px;padding:12px">
    <summary style="cursor:pointer">
+    <input type="checkbox" class="archive-select" data-index="${index}" onclick="event.stopPropagation()" style="margin-left:8px">
     <b>${escapeHtml(title)}</b>
     <small style="display:block;margin-top:6px">${escapeHtml(date)}</small>
    </summary>
@@ -197,6 +204,33 @@ function renderContentArchive(){
   </details>`;
  }).join('');
 }
+
+window.selectAllArchivedContent=function(){
+ document.querySelectorAll('.archive-select').forEach(box=>{
+  box.checked=true;
+ });
+};
+
+window.deleteSelectedArchivedContent=function(){
+ const selected=[...document.querySelectorAll('.archive-select:checked')]
+  .map(box=>Number(box.dataset.index));
+
+ if(!selected.length){
+  toast('هیچ محتوایی انتخاب نشده است.');
+  return;
+ }
+
+ if(!window.confirm('آیا مطمئنی می‌خواهی '+digits(selected.length)+' محتوای انتخاب‌شده حذف شود؟'))return;
+
+ selected.sort((a,b)=>b-a).forEach(index=>{
+  contents.splice(index,1);
+ });
+
+ write('contents',contents);
+ refresh();
+ toast('محتواهای انتخاب‌شده حذف شدند.');
+};
+
 
 window.copyArchivedContent=async function(index){
  const item=contents[index];
