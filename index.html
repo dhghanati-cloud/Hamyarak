@@ -616,6 +616,7 @@ $('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div c
 
  renderContentArchive();
  renderCampaignArchive();
+ renderAnalyticsHistory();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openPanel(id){
