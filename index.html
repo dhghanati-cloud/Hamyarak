@@ -1718,11 +1718,61 @@ window.sbClient = window.supabase.createClient(
   });
 })();
 </script>
-<div id="hamyarak-admin-test" style="display:none; position:fixed; bottom:120px; right:10px; z-index:99999; background:white; color:#222; padding:6px 10px; border:1px solid #ccc; border-radius:10px; width:max-content; max-width:210px; box-shadow:0 2px 8px #0002; font-size:12px;">
-  <button id="hamyarak-admin-test-btn" type="button">
-    آزمایش اتصال پنل مدیریت
+
+<div id="hamyarak-admin-test" style="display:none; position:fixed; bottom:120px; right:10px; left:10px; z-index:99999; background:#fff; color:#222; padding:16px; border:1px solid #ddd; border-radius:14px; max-height:65vh; overflow-y:auto; box-shadow:0 3px 14px #0002; direction:rtl; font-size:14px;">
+
+  <h3 style="margin:0 0 14px;">پنل مدیریت همیارک</h3>
+
+  <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>کل کاربران</div>
+      <strong id="admin-total-users" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>کاربران جدید در ۷ روز</div>
+      <strong id="admin-new-users" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>مجموع محتواها</div>
+      <strong id="admin-total-contents" style="font-size:24px;">—</strong>
+    </div>
+
+    <div style="background:#f1f5f9; padding:12px; border-radius:10px;">
+      <div>مجموع کمپین‌ها</div>
+      <strong id="admin-total-campaigns" style="font-size:24px;">—</strong>
+    </div>
+
+  </div>
+
+  <h4 style="margin:20px 0 10px;">فهرست کاربران</h4>
+
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:right;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th style="padding:9px;">ایمیل</th>
+          <th style="padding:9px;">ثبت‌نام</th>
+          <th style="padding:9px;">آخرین ورود</th>
+          <th style="padding:9px;">محتوا</th>
+          <th style="padding:9px;">کمپین</th>
+        </tr>
+      </thead>
+      <tbody id="admin-users-list">
+        <tr><td colspan="5" style="padding:12px;">هنوز اطلاعاتی دریافت نشده است.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="admin-status" style="margin:12px 0; color:#555;"></div>
+
+  <button id="hamyarak-admin-test-btn" type="button"
+    style="width:100%; padding:11px; border:0; border-radius:9px; background:#2563eb; color:white; font-size:14px;">
+    به‌روزرسانی آمار
   </button>
-  <pre id="hamyarak-admin-test-result" style="white-space:pre-wrap; direction:rtl;"></pre>
+
 </div>
 
 <script>
@@ -1740,20 +1790,43 @@ window.sbClient = window.supabase.createClient(
 
   const box = document.getElementById('hamyarak-admin-test');
   const button = document.getElementById('hamyarak-admin-test-btn');
-  const result = document.getElementById('hamyarak-admin-test-result');
+  const status = document.getElementById('admin-status');
 
   box.style.display = 'block';
 
+  function formatDate(value) {
+    if (!value) return 'ثبت نشده';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return 'نامشخص';
+
+    return date.toLocaleString('fa-IR');
+  }
+
+  function safeText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function (char) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[char];
+    });
+  }
+
   button.addEventListener('click', async function () {
     button.disabled = true;
-    result.textContent = 'در حال بررسی اتصال...';
+    button.textContent = 'در حال دریافت اطلاعات...';
+    status.textContent = 'در حال به‌روزرسانی آمار...';
 
     try {
       const { data: { session: currentSession } } =
         await client.auth.getSession();
 
       if (!currentSession) {
-        throw new Error('نشست ورود پیدا نشد.');
+        throw new Error('نشست ورود پیدا نشد. دوباره وارد حساب شو.');
       }
 
       const response = await fetch(
@@ -1768,14 +1841,53 @@ window.sbClient = window.supabase.createClient(
       );
 
       const data = await response.json();
-      result.textContent = JSON.stringify(data, null, 2);
+
+      if (!response.ok || data.error) {
+        throw new Error(data.error || 'دریافت اطلاعات ناموفق بود.');
+      }
+
+      document.getElementById('admin-total-users').textContent =
+        data.total_users ?? 0;
+
+      document.getElementById('admin-new-users').textContent =
+        data.new_users_last_7_days ?? 0;
+
+      document.getElementById('admin-total-contents').textContent =
+        data.total_contents ?? 0;
+
+      document.getElementById('admin-total-campaigns').textContent =
+        data.total_campaigns ?? 0;
+
+      const list = document.getElementById('admin-users-list');
+
+      if (!Array.isArray(data.users) || data.users.length === 0) {
+        list.innerHTML =
+          '<tr><td colspan="5" style="padding:12px;">کاربری ثبت نشده است.</td></tr>';
+      } else {
+        list.innerHTML = data.users.map(function (user) {
+          return `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:9px;">${safeText(user.email)}</td>
+              <td style="padding:9px;">${safeText(formatDate(user.created_at))}</td>
+              <td style="padding:9px;">${safeText(formatDate(user.last_sign_in_at))}</td>
+              <td style="padding:9px;">${Number(user.contents_count) || 0}</td>
+              <td style="padding:9px;">${Number(user.campaigns_count) || 0}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      status.textContent = 'اطلاعات با موفقیت به‌روزرسانی شد.';
 
     } catch (error) {
-      result.textContent = 'خطا: ' + error.message;
+      status.textContent = 'خطا: ' + error.message;
     } finally {
       button.disabled = false;
+      button.textContent = 'به‌روزرسانی آمار';
     }
   });
+
+  button.click();
 })();
 </script>
 
