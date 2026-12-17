@@ -1462,12 +1462,54 @@ window.editPlan = i => {
 };
 
 window.deletePlan=i=>{plans.splice(i,1);write('plans',plans);refresh();toast('برنامه حذف شد.')};
+
 $('analyze').addEventListener('click',()=>{
- const v=Number($('views').value),l=Number($('likes').value),c=Number($('comments').value),k=Number($('clicks').value);
- if(v<=0||!$('views').value){toast('تعداد بازدید معتبر وارد کن.');return}
- const engagement=((l+c)/v*100),ctr=(k/v*100);
- $('analyticsResult').textContent=`📊 نتیجه تحلیل\n\nنرخ تعامل (واکنش + نظر ÷ بازدید): ${engagement.toFixed(2)}٪\nنرخ کلیک (کلیک ÷ بازدید): ${ctr.toFixed(2)}٪\n\n${engagement>=5?'تعامل ثبت‌شده امیدوارکننده است؛ این محتوا را با نمونه‌های دیگر مقایسه کن.': 'برای ارزیابی بهتر، موضوع، زمان انتشار و دعوت به تعامل را در پست بعدی آزمایش کن.'}\n\nاین نتیجه صرفاً بر اساس اعداد واردشده محاسبه شده است.`;
+ const title=$('analyticsTitle').value.trim();
+ const viewsValue=$('views').value;
+ const v=Number(viewsValue);
+ const l=Number($('likes').value);
+ const c=Number($('comments').value);
+ const k=Number($('clicks').value);
+
+ if(!title){
+  toast('عنوان یا نام پست را وارد کن.');
+  return;
+ }
+
+ if(!viewsValue || !Number.isFinite(v) || v<=0){
+  toast('تعداد بازدید معتبر وارد کن.');
+  return;
+ }
+
+ if([l,c,k].some(n=>!Number.isFinite(n)||n<0)){
+  toast('مقادیر واکنش، نظر و کلیک باید صفر یا بیشتر باشند.');
+  return;
+ }
+
+ const engagement=((l+c)/v*100);
+ const ctr=(k/v*100);
+
+ const item={
+  title,
+  views:v,
+  likes:l,
+  comments:c,
+  clicks:k,
+  engagement,
+  ctr,
+  at:Date.now()
+ };
+
+ analytics.push(item);
+ write('analytics',analytics);
+
+ $('analyticsResult').textContent=
+  `📊 نتیجه تحلیل: ${title}\n\nبازدید: ${digits(v)}\nواکنش‌ها: ${digits(l)}\nنظرها: ${digits(c)}\nکلیک: ${digits(k)}\n\nنرخ تعامل: ${engagement.toFixed(2)}٪\nنرخ کلیک: ${ctr.toFixed(2)}٪\n\n${engagement>=5?'تعامل ثبت‌شده امیدوارکننده است؛ این محتوا را با نمونه‌های دیگر مقایسه کن.':'برای ارزیابی بهتر، موضوع، زمان انتشار و دعوت به تعامل را در پست بعدی آزمایش کن.'}\n\nاین نتیجه بر اساس اعداد واردشده محاسبه شده است.`;
+
+ refresh();
+ toast('تحلیل ذخیره شد.');
 });
+
 refresh();
 </script>
  <script>
