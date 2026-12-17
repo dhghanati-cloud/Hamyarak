@@ -1719,6 +1719,67 @@ window.sbClient = window.supabase.createClient(
 })();
 </script>
 
+<div id="hamyarak-admin-test" style="display:none; margin:20px; padding:15px; border:1px solid #ccc; border-radius:12px;">
+  <button id="hamyarak-admin-test-btn" type="button">
+    آزمایش اتصال پنل مدیریت
+  </button>
+  <pre id="hamyarak-admin-test-result" style="white-space:pre-wrap; direction:rtl;"></pre>
+</div>
+
+<script>
+(async function () {
+  const client = window.sbClient;
+  if (!client) return;
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (
+    !session ||
+    (session.user.email || '').toLowerCase() !==
+    'dhghanati@gmail.com'
+  ) return;
+
+  const box = document.getElementById('hamyarak-admin-test');
+  const button = document.getElementById('hamyarak-admin-test-btn');
+  const result = document.getElementById('hamyarak-admin-test-result');
+
+  box.style.display = 'block';
+
+  button.addEventListener('click', async function () {
+    button.disabled = true;
+    result.textContent = 'در حال بررسی اتصال...';
+
+    try {
+      const { data: { session: currentSession } } =
+        await client.auth.getSession();
+
+      if (!currentSession) {
+        throw new Error('نشست ورود پیدا نشد.');
+      }
+
+      const response = await fetch(
+        'https://feksmzmnigtunrptcwqc.supabase.co/functions/v1/hamyarak-admin',
+        {
+          method: 'GET',
+          headers: {
+            'apikey': 'sb_publishable_BzXfnwyj5bi12OP4Sqr7pQ_qVxPH9D9',
+            'Authorization': 'Bearer ' + currentSession.access_token
+          }
+        }
+      );
+
+      const data = await response.json();
+      result.textContent = JSON.stringify(data, null, 2);
+
+    } catch (error) {
+      result.textContent = 'خطا: ' + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+
  <!-- Hamyarak refresh test 2026-12-12 -->
 </body>
 </html>
