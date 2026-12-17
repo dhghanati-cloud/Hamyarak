@@ -340,6 +340,36 @@ window.deleteArchivedCampaign=function(index){
  toast('کمپین حذف شد.');
 };
 
+function renderAnalyticsHistory(){
+ const list=$('analyticsHistory');
+ if(!list)return;
+
+ if(!analytics.length){
+  list.innerHTML='<div class="empty">هنوز تحلیلی ذخیره نشده است.</div>';
+  return;
+ }
+
+ const best=[...analytics].sort((a,b)=>
+  Number(b.engagement)-Number(a.engagement)
+ )[0];
+
+ list.innerHTML=analytics.map((item,index)=>{
+  const date=item.at
+   ?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at))
+   :'تاریخ نامشخص';
+
+  return `<div class="item" style="margin-bottom:10px;padding:12px">
+   <b>${escapeHtml(item.title||'پست بدون عنوان')}</b>
+   <small style="display:block;margin-top:6px">${escapeHtml(date)}</small>
+   <p>بازدید: ${digits(item.views)} · واکنش: ${digits(item.likes)} · نظر: ${digits(item.comments)} · کلیک: ${digits(item.clicks)}</p>
+   <p>نرخ تعامل: ${digits(Number(item.engagement).toFixed(2))}٪</p>
+   <p>نرخ کلیک: ${digits(Number(item.ctr).toFixed(2))}٪</p>
+   ${item===best?'<b>🏆 بهترین نرخ تعامل</b>':''}
+   <button class="btn secondary" onclick="window.deleteAnalytics(${index})">حذف تحلیل</button>
+  </div>`;
+ }).reverse().join('');
+}
+
 function renderContentArchive(){
  const list=$('contentArchiveList');
  const count=$('archiveCount');
