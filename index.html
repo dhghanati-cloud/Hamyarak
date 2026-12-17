@@ -176,17 +176,49 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
  <div class="section-head" style="margin-top:20px"><h2>برنامه‌های ذخیره‌شده</h2></div><div class="card" id="plansList"><div class="empty">هنوز برنامه‌ای ثبت نشده است.</div></div>
 </section>
 
+
 <section id="analytics" class="panel">
- <div class="section-head"><h2>📊 تحلیل عملکرد</h2><button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button></div>
+ <div class="section-head">
+  <h2>📊 تحلیل عملکرد</h2>
+  <button class="back" data-open="home" style="color:var(--navy)">بازگشت ←</button>
+ </div>
+
  <div class="card">
-  <p class="hint">آمار هر پست را دستی وارد کن. همیارک نرخ تعامل را محاسبه می‌کند؛ این اطلاعات مستقیماً از ایتا دریافت نمی‌شوند.</p>
-  <label for="views">تعداد بازدید</label><input id="views" type="number" min="0" placeholder="مثلاً ۱۲۰۰">
-  <div class="row"><div><label for="likes">واکنش‌ها</label><input id="likes" type="number" min="0" placeholder="مثلاً ۸۰"></div><div><label for="comments">نظرها</label><input id="comments" type="number" min="0" placeholder="مثلاً ۲۰"></div></div>
-  <label for="clicks">کلیک یا اقدام مخاطب</label><input id="clicks" type="number" min="0" placeholder="مثلاً ۳۰">
-  <button class="btn full" id="analyze">محاسبه عملکرد</button>
+  <p class="hint">آمار هر پست را دستی وارد کن. همیارک نرخ تعامل و نرخ کلیک را محاسبه می‌کند.</p>
+
+  <label for="analyticsTitle">عنوان یا نام پست</label>
+  <input id="analyticsTitle" placeholder="مثلاً معرفی محصول جدید">
+
+  <label for="views">تعداد بازدید</label>
+  <input id="views" type="number" min="0" placeholder="مثلاً ۱۲۰۰">
+
+  <div class="row">
+   <div>
+    <label for="likes">واکنش‌ها</label>
+    <input id="likes" type="number" min="0" placeholder="مثلاً ۸۰">
+   </div>
+   <div>
+    <label for="comments">نظرها</label>
+    <input id="comments" type="number" min="0" placeholder="مثلاً ۲۰">
+   </div>
+  </div>
+
+  <label for="clicks">کلیک یا اقدام مخاطب</label>
+  <input id="clicks" type="number" min="0" placeholder="مثلاً ۳۰">
+
+  <button class="btn full" id="analyze">محاسبه و ذخیره تحلیل</button>
+
   <div id="analyticsResult" class="result">نتیجه تحلیل اینجا نمایش داده می‌شود.</div>
  </div>
+
+ <div class="section-head" style="margin-top:20px">
+  <h2>📚 سابقه تحلیل‌ها</h2>
+ </div>
+ <div class="card" id="analyticsHistory">
+  <div class="empty">هنوز تحلیلی ذخیره نشده است.</div>
+ </div>
 </section>
+
  <section id="profile" class="panel">
  <div class="section-head">
   <h2>👤 پروفایل من</h2>
