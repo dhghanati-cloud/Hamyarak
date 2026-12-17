@@ -549,7 +549,9 @@ message.textContent = 'اطلاعات پروفایل و عکس ذخیره شد.'
 
 function refresh(){
  $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
- $('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div class="item"><b>${escapeHtml(p.title)}</b><small>${escapeHtml(p.date||'بدون تاریخ')} · ${escapeHtml(p.type)}</small>${p.note?`<small>${escapeHtml(p.note)}</small>`:''}<button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="deletePlan(${plans.length-1-i})">حذف</button></div>`).join(''):'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+
+$('plansList').innerHTML=plans.length?plans.slice().reverse().map((p,i)=>`<div class="item"><b>${escapeHtml(p.title)}</b><small>${escapeHtml(p.date||'بدون تاریخ')} · ${escapeHtml(p.type)}</small>${p.note?`<small>${escapeHtml(p.note)}</small>`:''}<button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="editPlan(${plans.length-1-i})">ویرایش</button> <button class="btn secondary" style="margin-top:8px;padding:6px 10px" onclick="deletePlan(${plans.length-1-i})">حذف</button></div>`).join(''):'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';
+
  renderContentArchive();
  renderCampaignArchive();
 }
