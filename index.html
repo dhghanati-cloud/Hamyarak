@@ -193,13 +193,19 @@ function renderCampaignArchive(){
   return;
  }
 
- list.innerHTML=campaigns.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
+ list.innerHTML=`
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+   <button class="btn secondary" onclick="window.selectAllCampaigns()">انتخاب همه</button>
+   <button class="btn secondary" onclick="window.deleteSelectedCampaigns()">حذف انتخاب‌شده‌ها</button>
+  </div>
+ `+campaigns.map((item,index)=>({item,index})).reverse().map(({item,index})=>{
   const date=item.at
    ?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at))
    :'تاریخ نامشخص';
 
   return `<details class="item" style="margin-bottom:10px;padding:12px">
    <summary style="cursor:pointer">
+    <input type="checkbox" class="campaign-select" data-index="${index}" onclick="event.stopPropagation()" style="margin-left:8px">
     <b>کمپین ${digits(index+1)}</b>
     <small style="display:block;margin-top:6px">${escapeHtml(date)}</small>
    </summary>
@@ -208,6 +214,31 @@ function renderCampaignArchive(){
   </details>`;
  }).join('');
 }
+window.selectAllCampaigns=function(){
+ document.querySelectorAll('.campaign-select').forEach(box=>{
+  box.checked=true;
+ });
+};
+
+window.deleteSelectedCampaigns=function(){
+ const selected=[...document.querySelectorAll('.campaign-select:checked')]
+  .map(box=>Number(box.dataset.index));
+
+ if(!selected.length){
+  toast('هیچ کمپینی انتخاب نشده است.');
+  return;
+ }
+
+ if(!window.confirm('آیا مطمئنی می‌خواهی '+digits(selected.length)+' کمپین انتخاب‌شده حذف شود؟'))return;
+
+ selected.sort((a,b)=>b-a).forEach(index=>{
+  campaigns.splice(index,1);
+ });
+
+ write('campaigns',campaigns);
+ refresh();
+ toast('کمپین‌های انتخاب‌شده حذف شدند.');
+};
 
 window.deleteArchivedCampaign=function(index){
  if(!Number.isInteger(index)||index<0||index>=campaigns.length)return;
