@@ -1642,10 +1642,11 @@ window.sbClient = window.supabase.createClient(
   const client = window.sbClient;
   if (!client) return;
 
-const keys = ['contents', 'plans', 'campaigns', 'analytics'];
+  const keys = ['contents', 'plans', 'campaigns', 'analytics'];
   const profileKey = 'hamyarak_profile';
 
   let activeUser = null;
+  let syncReadyUser = null;
   let timer = null;
   let authGeneration = 0;
 
@@ -1700,25 +1701,91 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
     return saved;
   }
 
+  function hasLocalData(data){
+    return keys.some(k => data[k]?.length > 0) ||
+      Object.keys(data.profile || {}).length > 0;
+  }
+
+  function clearAppData(){
+    keys.forEach(k => {
+      nativeSet.call(localStorage, 'hamyarak_' + k, '[]');
+    });
+
+    nativeSet.call(localStorage, profileKey, '{}');
+    localStorage.removeItem('hamyarak_owner');
+  }
+
+  function quarantineLocalData(data, owner, targetUser){
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error('IndexedDB is unavailable'));
+        return;
+      }
+
+      const request = indexedDB.open('hamyarak-local-quarantine', 1);
+
+      request.onupgradeneeded = () => {
+        const db = request.result;
+
+        if (!db.objectStoreNames.contains('snapshots')) {
+          db.createObjectStore('snapshots', { keyPath: 'id' });
+        }
+      };
+
+      request.onerror = () => reject(request.error);
+
+      request.onsuccess = () => {
+        const db = request.result;
+
+        try {
+          const tx = db.transaction('snapshots', 'readwrite');
+
+          tx.objectStore('snapshots').put({
+            id: Date.now() + '_' + targetUser,
+            originalOwner: owner || null,
+            targetUser: targetUser,
+            createdAt: new Date().toISOString(),
+            data: data
+          });
+
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+
+          tx.onerror = () => {
+            const error = tx.error;
+            db.close();
+            reject(error);
+          };
+
+          tx.onabort = () => {
+            const error = tx.error;
+            db.close();
+            reject(error);
+          };
+        } catch (error) {
+          db.close();
+          reject(error);
+        }
+      };
+    });
+  }
+
   async function syncUser(user){
     if (!user || activeUser === user.id) return;
 
     activeUser = user.id;
+    syncReadyUser = null;
+
     const generation = ++authGeneration;
 
     clearTimeout(timer);
-    status.textContent = 'در حال همگام‌سازی اطلاعات...';
+    status.textContent = 'در حال بررسی مالکیت اطلاعات...';
 
     try {
       const owner = localStorage.getItem('hamyarak_owner');
-
-      if (owner && owner !== user.id) {
-        keys.forEach(k => {
-          nativeSet.call(localStorage, 'hamyarak_' + k, '[]');
-        });
-
-        nativeSet.call(localStorage, profileKey, '{}');
-      }
+      const localData = readLocalData();
 
       const { data: row, error } = await client
         .from('user_data')
@@ -1734,46 +1801,85 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
 
       if (row) {
         const cloud = row.data || {};
-        let changed = false;
-
-        const remoteProfile = JSON.stringify(cloud.profile || {});
-        const localProfile = localStorage.getItem(profileKey) || '{}';
-
-        if (localProfile !== remoteProfile) {
-          nativeSet.call(localStorage, profileKey, remoteProfile);
-          changed = true;
-        }
+        const remoteData = {};
 
         keys.forEach(k => {
-          const remote = JSON.stringify(
-            Array.isArray(cloud[k]) ? cloud[k] : []
-          );
-
-          const local = localStorage.getItem('hamyarak_' + k) || '[]';
-
-          if (local !== remote) {
-            nativeSet.call(localStorage, 'hamyarak_' + k, remote);
-            changed = true;
-          }
+          remoteData[k] = Array.isArray(cloud[k]) ? cloud[k] : [];
         });
 
-        nativeSet.call(localStorage, 'hamyarak_owner', user.id);
+        remoteData.profile = cloud.profile || {};
 
-        if (changed) {
+        const different =
+          JSON.stringify(localData) !== JSON.stringify(remoteData);
+
+        if (different && hasLocalData(localData)) {
+          status.textContent = 'در حال پشتیبان‌گیری از اطلاعات محلی...';
+
+          await quarantineLocalData(localData, owner, user.id);
+        }
+
+        if (activeUser !== user.id || generation !== authGeneration) {
+          return;
+        }
+
+        if (different || owner !== user.id) {
+          keys.forEach(k => {
+            nativeSet.call(
+              localStorage,
+              'hamyarak_' + k,
+              JSON.stringify(remoteData[k])
+            );
+          });
+
+          nativeSet.call(
+            localStorage,
+            profileKey,
+            JSON.stringify(remoteData.profile)
+          );
+
+          nativeSet.call(localStorage, 'hamyarak_owner', user.id);
+
           status.textContent =
-            'اطلاعات ابری دریافت شد؛ صفحه در حال تازه‌سازی است...';
+            'اطلاعات حساب از فضای ابری دریافت شد؛ صفحه تازه‌سازی می‌شود...';
 
           location.reload();
           return;
         }
+
+        nativeSet.call(localStorage, 'hamyarak_owner', user.id);
+
       } else {
-        const saved = readLocalData();
+        let dataToSave;
+
+        if (owner === user.id) {
+          dataToSave = localData;
+        } else {
+          if (hasLocalData(localData)) {
+            status.textContent = 'در حال پشتیبان‌گیری از اطلاعات قبلی...';
+
+            await quarantineLocalData(localData, owner, user.id);
+          }
+
+          if (activeUser !== user.id || generation !== authGeneration) {
+            return;
+          }
+
+          clearAppData();
+
+          dataToSave = {
+            contents: [],
+            plans: [],
+            campaigns: [],
+            analytics: [],
+            profile: {}
+          };
+        }
 
         const { error: saveError } = await client
           .from('user_data')
           .upsert({
             user_id: user.id,
-            data: saved,
+            data: dataToSave,
             updated_at: new Date().toISOString()
           }, { onConflict: 'user_id' });
 
@@ -1787,15 +1893,18 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
       }
 
       if (activeUser === user.id && generation === authGeneration) {
+        syncReadyUser = user.id;
         status.textContent = 'اطلاعات با موفقیت همگام‌سازی شد.';
       }
 
     } catch (error) {
       if (activeUser === user.id && generation === authGeneration) {
         activeUser = null;
+        syncReadyUser = null;
         authGeneration++;
+
         status.textContent =
-          'همگام‌سازی ناموفق بود. اتصال را بررسی کن.';
+          'همگام‌سازی ناموفق بود. اطلاعات محلی حفظ شده‌اند؛ اتصال را بررسی کن.';
       }
 
       console.error('Hamyarak sync:', error);
@@ -1809,7 +1918,12 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
       keys.some(k => key === 'hamyarak_' + k) ||
       key === profileKey;
 
-    if (this !== localStorage || !isAppData || !activeUser) {
+    if (
+      this !== localStorage ||
+      !isAppData ||
+      !activeUser ||
+      syncReadyUser !== activeUser
+    ) {
       return;
     }
 
@@ -1819,12 +1933,16 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
       const userId = activeUser;
       const generation = authGeneration;
 
-      if (!userId) return;
+      if (!userId || syncReadyUser !== userId) return;
 
       try {
         const saved = readLocalData();
 
-        if (activeUser !== userId || generation !== authGeneration) {
+        if (
+          activeUser !== userId ||
+          syncReadyUser !== userId ||
+          generation !== authGeneration
+        ) {
           return;
         }
 
@@ -1838,7 +1956,11 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
 
         if (error) throw error;
 
-        if (activeUser === userId && generation === authGeneration) {
+        if (
+          activeUser === userId &&
+          syncReadyUser === userId &&
+          generation === authGeneration
+        ) {
           status.textContent = 'تغییرات در فضای ابری ذخیره شد.';
         }
 
@@ -1859,19 +1981,24 @@ const keys = ['contents', 'plans', 'campaigns', 'analytics'];
       return;
     }
 
-    if (data.session && data.session.user) {
+    if (data.session?.user) {
       syncUser(data.session.user);
     } else {
       activeUser = null;
+      syncReadyUser = null;
       status.textContent = 'برای همگام‌سازی وارد حساب شو.';
     }
+  }).catch(error => {
+    status.textContent = 'ارتباط با سرور برقرار نشد.';
+    console.error('Hamyarak session:', error);
   });
 
   client.auth.onAuthStateChange((event, session) => {
-    if (session && session.user) {
+    if (session?.user) {
       setTimeout(() => syncUser(session.user), 0);
     } else {
       activeUser = null;
+      syncReadyUser = null;
       authGeneration++;
       clearTimeout(timer);
       status.textContent = 'برای همگام‌سازی وارد حساب شو.';
