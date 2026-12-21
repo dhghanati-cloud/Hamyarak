@@ -2164,7 +2164,35 @@ window.sbClient = window.supabase.createClient(
       };
     });
   }
+(async function(){
+  const req = indexedDB.open('hamyarak-local-quarantine', 1);
 
+  req.onsuccess = () => {
+    const db = req.result;
+
+    if (!db.objectStoreNames.contains('snapshots')) {
+      alert('فروشگاه پشتیبان‌ها وجود ندارد.');
+      db.close();
+      return;
+    }
+
+    const tx = db.transaction('snapshots', 'readonly');
+    const read = tx.objectStore('snapshots').getAll();
+
+    read.onsuccess = () => {
+      const snapshots = read.result || [];
+      alert('تعداد کل پشتیبان‌ها: ' + snapshots.length);
+      db.close();
+    };
+
+    read.onerror = () => {
+      alert('خطا در خواندن پشتیبان‌ها.');
+      db.close();
+    };
+  };
+
+  req.onerror = () => alert('خطا در باز کردن پایگاه داده.');
+})();
   btn.addEventListener('click', async function(){
     btn.disabled = true;
 
