@@ -2164,14 +2164,17 @@ window.sbClient = window.supabase.createClient(
 (async function () {
   const client = window.sbClient;
   if (!client) return;
-
   const { data: { session } } = await client.auth.getSession();
 
-  if (
-    !session ||
-    (session.user.email || '').toLowerCase() !==
-    'dhghanati@gmail.com'
-  ) return;
+  if (!session) return;
+
+  const { data: adminRecord, error: adminCheckError } = await client
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (adminCheckError || !adminRecord) return;
 
   const box = document.getElementById('hamyarak-admin-test');
   const button = document.getElementById('hamyarak-admin-test-btn');
