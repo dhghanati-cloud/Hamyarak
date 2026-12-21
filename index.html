@@ -2173,10 +2173,22 @@ window.sbClient = window.supabase.createClient(
         throw new Error('Supabase client is unavailable');
       }
 
+      const { data: { session } } =
+        await window.sbClient.auth.getSession();
+
+      const signedOutUserId = session?.user?.id;
+
       const { error } = await window.sbClient.auth.signOut();
 
       if (error) throw error;
 
+      if (signedOutUserId) {
+        try {
+          await deleteQuarantineSnapshotsForUser(signedOutUserId);
+        } catch (cleanupError) {
+          console.warn('Quarantine cleanup:', cleanupError);
+        }
+      }
       // پاک‌کردن اطلاعات محلی مربوط به حساب خارج‌شده
       [
         'hamyarak_contents',
