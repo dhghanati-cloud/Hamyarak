@@ -2164,6 +2164,42 @@ window.sbClient = window.supabase.createClient(
       };
     });
   }
+ (async function(){
+  const testUserId = '__hamyarak_cleanup_test__';
+  const dbRequest = indexedDB.open('hamyarak-local-quarantine', 1);
+
+  dbRequest.onsuccess = async () => {
+    const db = dbRequest.result;
+
+    if (!db.objectStoreNames.contains('snapshots')) {
+      db.close();
+      alert('فروشگاه پشتیبان‌ها پیدا نشد.');
+      return;
+    }
+
+    const id = 'cleanup_test_' + Date.now();
+    const tx = db.transaction('snapshots', 'readwrite');
+
+    tx.objectStore('snapshots').put({
+      id,
+      originalOwner: testUserId,
+      targetUser: 'test',
+      createdAt: new Date().toISOString(),
+      data: {}
+    });
+
+    tx.oncomplete = async () => {
+      db.close();
+
+      try {
+        await deleteQuarantineSnapshotsForUser(testUserId);
+        alert('تست حذف پشتیبان با موفقیت انجام شد.');
+      } catch (error) {
+        alert('خطا در تست: ' + error.message);
+      }
+    };
+  };
+})();
   btn.addEventListener('click', async function(){
     btn.disabled = true;
 
