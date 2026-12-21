@@ -1867,7 +1867,59 @@ window.sbClient = window.supabase.createClient(
       };
     });
   }
+  async function deleteQuarantineSnapshotsForUser(userId){
+    if (!userId || !window.indexedDB) return;
 
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('hamyarak-local-quarantine', 1);
+
+      request.onerror = () => reject(request.error);
+
+      request.onsuccess = () => {
+        const db = request.result;
+
+        if (!db.objectStoreNames.contains('snapshots')) {
+          db.close();
+          resolve();
+          return;
+        }
+
+        try {
+          const tx = db.transaction('snapshots', 'readwrite');
+          const store = tx.objectStore('snapshots');
+          const read = store.getAll();
+
+          read.onsuccess = () => {
+            read.result.forEach(snapshot => {
+              if (snapshot.originalOwner === userId) {
+                store.delete(snapshot.id);
+              }
+            });
+          };
+
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+
+          tx.onerror = () => {
+            const error = tx.error;
+            db.close();
+            reject(error);
+          };
+
+          tx.onabort = () => {
+            const error = tx.error;
+            db.close();
+            reject(error);
+          };
+        } catch (error) {
+          db.close();
+          reject(error);
+        }
+      };
+    });
+  }
   async function syncUser(user){
     if (!user || activeUser === user.id) return;
 
