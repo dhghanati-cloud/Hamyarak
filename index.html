@@ -466,7 +466,7 @@ window.deleteArchivedContent=function(index){
  refresh();
  toast('محتوا حذف شد.');
 };
- const profileData = (() => {
+const profileData = (() => {
   try {
     return JSON.parse(localStorage.getItem('hamyarak_profile') || '{}');
   } catch {
@@ -477,25 +477,55 @@ window.deleteArchivedContent=function(index){
 document.getElementById('profileName').value = profileData.name || '';
 document.getElementById('profileUsername').value = profileData.username || '';
 document.getElementById('profileBio').value = profileData.bio || '';
+
 const preview = document.getElementById('profilePreview');
 
 if (profileData.avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(profileData.avatar)) {
   const img = document.createElement('img');
-
   img.src = profileData.avatar;
   img.alt = 'تصویر نمایه';
   img.style.width = '120px';
   img.style.height = '120px';
   img.style.objectFit = 'cover';
   img.style.borderRadius = '50%';
-
   preview.replaceChildren(img);
 } else {
   preview.textContent = 'پیش‌نمایش تصویر نمایه';
 }
- 
-let selectedAvatarData = null;
-let avatarReadPending = false;
+
+if (profileData.avatarPath && window.sbClient) {
+  window.sbClient.storage
+    .from('profile-images')
+    .createSignedUrl(profileData.avatarPath, 3600)
+    .then(({ data, error }) => {
+      if (error || !data?.signedUrl) {
+        console.error('Avatar URL:', error);
+        return;
+      }
+
+      const img = document.createElement('img');
+      img.src = data.signedUrl;
+      img.alt = 'تصویر نمایه';
+      img.style.width = '120px';
+      img.style.height = '120px';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '50%';
+      preview.replaceChildren(img);
+
+      const avatar = document.querySelector('.top .avatar');
+      if (avatar) {
+        const headerImg = document.createElement('img');
+        headerImg.src = data.signedUrl;
+        headerImg.alt = 'تصویر پروفایل';
+        headerImg.style.width = '100%';
+        headerImg.style.height = '100%';
+        headerImg.style.objectFit = 'cover';
+        headerImg.style.borderRadius = '50%';
+        avatar.replaceChildren(headerImg);
+      }
+    });
+}
+ let selectedAvatarFile = null;
 function updateProfileHeader(profile) {
   const greeting = document.getElementById('greeting');
   const avatar = document.querySelector('.top .avatar');
@@ -510,14 +540,9 @@ function updateProfileHeader(profile) {
 
   avatar.replaceChildren();
 
-  if (profile.avatar) {
+  if (profile.avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(profile.avatar)) {
     const img = document.createElement('img');
-if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(profile.avatar)) {
-  img.src = profile.avatar;
-} else {
-  avatar.textContent = '✦';
-  return;
-}
+    img.src = profile.avatar;
     img.alt = 'تصویر پروفایل';
     img.style.width = '100%';
     img.style.height = '100%';
@@ -530,17 +555,18 @@ if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(profile.avatar)) {
 }
 
 updateProfileHeader(profileData);
+
 document.getElementById('profileAvatar').addEventListener('change', function(){
   const file = this.files[0];
   const message = document.getElementById('profileMessage');
   const preview = document.getElementById('profilePreview');
 
-  selectedAvatarData = null;
+  selectedAvatarFile = null;
 
   if (!file) return;
 
-  if (!file.type.startsWith('image/')) {
-    message.textContent = 'لطفاً یک فایل تصویری انتخاب کن.';
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    message.textContent = 'فقط تصویر PNG، JPG یا WebP مجاز است.';
     this.value = '';
     return;
   }
@@ -551,41 +577,22 @@ document.getElementById('profileAvatar').addEventListener('change', function(){
     return;
   }
 
-  avatarReadPending = true;
-  message.textContent = 'در حال آماده‌سازی عکس...';
+  selectedAvatarFile = file;
 
-  const reader = new FileReader();
+  const img = document.createElement('img');
+  img.src = URL.createObjectURL(file);
+  img.alt = 'تصویر نمایه';
+  img.style.width = '120px';
+  img.style.height = '120px';
+  img.style.objectFit = 'cover';
+  img.style.borderRadius = '50%';
 
-  reader.onload = function(){
-    selectedAvatarData = reader.result;
-    avatarReadPending = false;
-
-    const img = document.createElement('img');
-    img.src = selectedAvatarData;
-    img.style.width = '120px';
-    img.style.height = '120px';
-    img.style.objectFit = 'cover';
-    img.style.borderRadius = '50%';
-
-    preview.replaceChildren(img);
-    message.textContent = 'عکس آماده ذخیره است.';
-  };
-
-  reader.onerror = function(){
-    avatarReadPending = false;
-    message.textContent = 'خواندن عکس ناموفق بود. دوباره تلاش کن.';
-  };
-
-  reader.readAsDataURL(file);
+  preview.replaceChildren(img);
+  message.textContent = 'عکس آماده ذخیره است.';
 });
-
-document.getElementById('saveProfile').addEventListener('click', () => {
+ document.getElementById('saveProfile').addEventListener('click', async () => {
   const message = document.getElementById('profileMessage');
-
-  if (avatarReadPending) {
-    message.textContent = 'لطفاً صبر کن تا عکس آماده شود.';
-    return;
-  }
+  const client = window.sbClient;
 
   const profile = {
     name: document.getElementById('profileName').value.trim(),
@@ -603,22 +610,104 @@ document.getElementById('saveProfile').addEventListener('click', () => {
     oldProfile = {};
   }
 
-  profile.avatar = selectedAvatarData !== null
-    ? selectedAvatarData
-    : (oldProfile.avatar || '');
+  profile.avatarPath = oldProfile.avatarPath || '';
+  profile.avatar = oldProfile.avatar || '';
+
+  if (selectedAvatarFile) {
+    if (!client) {
+      message.textContent = 'اتصال به فضای ابری برقرار نیست.';
+      return;
+    }
+
+    message.textContent = 'در حال بارگذاری عکس...';
+
+    try {
+      const { data: userData, error: userError } =
+        await client.auth.getUser();
+
+      if (userError || !userData.user) {
+        message.textContent = 'برای ذخیره عکس ابتدا وارد حساب شو.';
+        return;
+      }
+
+      const user = userData.user;
+
+      const extension = {
+        'image/png': 'png',
+        'image/jpeg': 'jpg',
+        'image/webp': 'webp'
+      }[selectedAvatarFile.type];
+
+      if (!extension) {
+        message.textContent = 'فرمت تصویر مجاز نیست.';
+        return;
+      }
+
+      const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+
+      const { error: uploadError } = await client.storage
+        .from('profile-images')
+        .upload(path, selectedAvatarFile, {
+          contentType: selectedAvatarFile.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      profile.avatarPath = path;
+      profile.avatar = '';
+
+    } catch (error) {
+      console.error('Avatar upload:', error);
+      message.textContent = 'بارگذاری عکس ناموفق بود. دوباره تلاش کن.';
+      return;
+    }
+  }
 
   try {
-localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
-updateProfileHeader(profile);
-selectedAvatarData = null;
-message.textContent = 'اطلاعات پروفایل و عکس ذخیره شد.';
+    localStorage.setItem('hamyarak_profile', JSON.stringify(profile));
+
+    updateProfileHeader(profile);
+    selectedAvatarFile = null;
+
+    message.textContent = 'اطلاعات پروفایل ذخیره شد.';
+
+    if (profile.avatarPath && client) {
+      const { data, error } = await client.storage
+        .from('profile-images')
+        .createSignedUrl(profile.avatarPath, 3600);
+
+      if (!error && data?.signedUrl) {
+        const img = document.createElement('img');
+        img.src = data.signedUrl;
+        img.alt = 'تصویر پروفایل';
+        img.style.width = '120px';
+        img.style.height = '120px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '50%';
+
+        document.getElementById('profilePreview').replaceChildren(img);
+
+        const avatar = document.querySelector('.top .avatar');
+
+        if (avatar) {
+          const headerImg = document.createElement('img');
+          headerImg.src = data.signedUrl;
+          headerImg.alt = 'تصویر پروفایل';
+          headerImg.style.width = '100%';
+          headerImg.style.height = '100%';
+          headerImg.style.objectFit = 'cover';
+          headerImg.style.borderRadius = '50%';
+          avatar.replaceChildren(headerImg);
+        }
+      }
+    }
+
   } catch (error) {
-    message.textContent =
-      'ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر کافی نیست.';
+    message.textContent = 'ذخیره اطلاعات ناموفق بود.';
     console.error('Profile save:', error);
   }
 });
-
 function refresh(){
  $('statContent').textContent=digits(contents.length);$('statPlans').textContent=digits(plans.length);$('statCampaigns').textContent=digits(campaigns.length);
 
