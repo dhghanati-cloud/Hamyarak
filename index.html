@@ -492,39 +492,46 @@ if (profileData.avatar && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(profi
 } else {
   preview.textContent = 'پیش‌نمایش تصویر نمایه';
 }
+async function loadProfileAvatar(profile = profileData) {
+  const preview = document.getElementById('profilePreview');
+  const avatar = document.querySelector('.top .avatar');
 
-if (profileData.avatarPath && window.sbClient) {
-  window.sbClient.storage
-    .from('profile-images')
-    .createSignedUrl(profileData.avatarPath, 3600)
-    .then(({ data, error }) => {
-      if (error || !data?.signedUrl) {
-        console.error('Avatar URL:', error);
-        return;
-      }
+  if (!profile.avatarPath || !window.sbClient) return;
 
-      const img = document.createElement('img');
-      img.src = data.signedUrl;
-      img.alt = 'تصویر نمایه';
-      img.style.width = '120px';
-      img.style.height = '120px';
-      img.style.objectFit = 'cover';
-      img.style.borderRadius = '50%';
-      preview.replaceChildren(img);
+  try {
+    const { data, error } = await window.sbClient.storage
+      .from('profile-images')
+      .createSignedUrl(profile.avatarPath, 3600);
 
-      const avatar = document.querySelector('.top .avatar');
-      if (avatar) {
-        const headerImg = document.createElement('img');
-        headerImg.src = data.signedUrl;
-        headerImg.alt = 'تصویر پروفایل';
-        headerImg.style.width = '100%';
-        headerImg.style.height = '100%';
-        headerImg.style.objectFit = 'cover';
-        headerImg.style.borderRadius = '50%';
-        avatar.replaceChildren(headerImg);
-      }
-    });
+    if (error || !data?.signedUrl) {
+      console.error('Avatar URL:', error);
+      return;
+    }
+
+    const img = document.createElement('img');
+    img.src = data.signedUrl;
+    img.alt = 'تصویر نمایه';
+    img.style.width = '120px';
+    img.style.height = '120px';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
+    preview.replaceChildren(img);
+
+    if (avatar) {
+      const headerImg = document.createElement('img');
+      headerImg.src = data.signedUrl;
+      headerImg.alt = 'تصویر پروفایل';
+      headerImg.style.width = '100%';
+      headerImg.style.height = '100%';
+      headerImg.style.objectFit = 'cover';
+      headerImg.style.borderRadius = '50%';
+      avatar.replaceChildren(headerImg);
+    }
+  } catch (error) {
+    console.error('Avatar loading:', error);
+  }
 }
+
  let selectedAvatarFile = null;
 function updateProfileHeader(profile) {
   const greeting = document.getElementById('greeting');
@@ -1984,6 +1991,7 @@ window.sbClient = window.supabase.createClient(
       if (activeUser === user.id && generation === authGeneration) {
         syncReadyUser = user.id;
         status.textContent = 'اطلاعات با موفقیت همگام‌سازی شد.';
+        await loadProfileAvatar();
       }
 
     } catch (error) {
