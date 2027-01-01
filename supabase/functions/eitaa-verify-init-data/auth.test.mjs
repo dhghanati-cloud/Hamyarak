@@ -28,7 +28,8 @@ test("accepts the official Eitaa documentation signature example", async () => {
   assert.equal(result.user.id, 279058397);
   assert.equal(result.user.first_name, "مهدی");
 });
-\ntest("accepts a correctly signed, fresh Eitaa initData fixture", async () => {
+
+test("accepts a correctly signed, fresh Eitaa initData fixture", async () => {
   const result = await validateEitaaInitData(FIXTURE, TEST_APP_TOKEN, 2000000000);
   assert.equal(result.valid, true);
   assert.equal(result.user.id, 1234567890123);
