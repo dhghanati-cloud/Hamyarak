@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14243a">
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>همیارک | دستیار هوشمند کسب‌وکار</title>
 <style>
 :root{--navy:#14243a;--navy2:#203b58;--teal:#25b7a5;--bg:#f3f6fa;--card:#fff;--text:#172638;--muted:#718096;--line:#e6ebf1;--shadow:0 8px 26px #14243a0d}
@@ -32,7 +34,7 @@ footer{text-align:center;color:#98a5b4;font-size:10px;padding:18px}
 @media(min-width:600px){main{padding:24px}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <body>
 <div class="app">
 <header>
@@ -2349,5 +2351,35 @@ window.sbClient = window.supabase.createClient(
  <div style="text-align:center; padding:12px; color:#888; font-size:11px; direction:ltr;">
   Hamyarak | Version 1.0.0
 </div>
+
+<script>
+/*
+ * Eitaa Mini App bridge.
+ * This only initializes the official client SDK. Eitaa identity must not be
+ * trusted until raw initData is validated by a server using the app token.
+ */
+(function () {
+  const webApp = window.Eitaa && window.Eitaa.WebApp;
+  if (!webApp) return;
+
+  try {
+    if (typeof webApp.setHeaderColor === 'function') {
+      webApp.setHeaderColor('#14243a');
+    }
+    if (typeof webApp.setBackgroundColor === 'function') {
+      webApp.setBackgroundColor('#f3f6fa');
+    }
+    if (typeof webApp.expand === 'function') {
+      webApp.expand();
+    }
+    if (typeof webApp.ready === 'function') {
+      webApp.ready();
+    }
+    document.documentElement.dataset.eitaaWebapp = 'true';
+  } catch (error) {
+    console.warn('Hamyarak Eitaa SDK initialization:', error);
+  }
+})();
+</script>
 </body>
 </html>
