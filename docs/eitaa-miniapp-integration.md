@@ -11,25 +11,28 @@ Integrate the existing Hamyarak web app as an Eitaa mini app without creating a 
 - Apply Hamyarak's brand header/background colors, request the expanded viewport, and signal readiness.
 - Preserve normal-browser behavior when the Eitaa SDK is unavailable.
 - Do not read, persist, or trust `initDataUnsafe` in the browser.
+- Add a Supabase Edge Function source that validates raw `initData` server-side with the official HMAC-SHA256 procedure, an allow-listed CORS origin, request-size limits, and a one-hour freshness window.
+- Add Node tests for valid signatures, tampering, stale/future timestamps, and missing server token; all five tests pass.
 
 ## Explicitly not implemented yet
 
-- Eitaa identity authentication or account linking.
-- Any use of Eitaa `initData` for authorization.
+- Supabase session issuance or Eitaa-to-Hamyarak account linking.
+- Authorization to access or modify user data based on the verified Eitaa identity.
 - Any Supabase schema, Auth, Edge Function, Storage, or production configuration changes.
 - Any EitaaYar program/mini-app registration or production deployment.
 
-The current app still uses its existing Supabase email/password sign-in and existing `user_data` synchronization. The Eitaa SDK bridge is only a client-shell integration, not proof of an authenticated Eitaa user.
+The current app still uses its existing Supabase email/password sign-in and existing `user_data` synchronization. The new Edge Function is verification-only: it returns a small allow-listed Eitaa profile after checking the signature and timestamp, but it does not create a Supabase session, link an account, or authorize access to user data. The function has not been deployed to either Supabase project.
 
 ## Security requirements for the next phase
 
 1. Obtain the app credential/token from the Eitaa developer panel only after the program is created.
 2. Keep that credential server-side as an Edge Function secret; never place it in HTML, JavaScript, Git history, or chat.
-3. Send raw `window.Eitaa.WebApp.initData` to a server endpoint only when the user chooses the Eitaa sign-in/link flow.
-4. Validate the Eitaa hash server-side using the official documented HMAC-SHA256 procedure and reject stale `auth_date` values.
-5. Never authorize from `initDataUnsafe` or from client-supplied user IDs.
-6. Design account linking so an existing Hamyarak account is linked to the verified Eitaa user ID without creating a second account or overwriting another user's data.
-7. Keep production database/Auth changes out of this phase until the test implementation and account-linking behavior have been reviewed.
+3. Configure `EITAA_APP_TOKEN` and `HAMYARAK_ALLOWED_ORIGINS` as secrets in the Supabase test project before deploying the verifier.
+4. Send raw `window.Eitaa.WebApp.initData` to the verifier only when the user chooses the Eitaa sign-in/link flow.
+5. Validate the Eitaa hash server-side using the official documented HMAC-SHA256 procedure and reject stale `auth_date` values.
+6. Never authorize from `initDataUnsafe` or from client-supplied user IDs.
+7. Design account linking so an existing Hamyarak account is linked to the verified Eitaa user ID without creating a second account or overwriting another user's data.
+8. Keep production database/Auth changes out of this phase until the test implementation and account-linking behavior have been reviewed.
 
 ## Test and release gates
 
