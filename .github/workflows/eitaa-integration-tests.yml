@@ -1,0 +1,32 @@
+name: Eitaa Mini App Integration Tests
+
+on:
+  push:
+    branches:
+      - feature/eitaa-miniapp-integration
+    paths:
+      - "supabase/functions/eitaa-verify-init-data/**"
+      - "index.html"
+      - ".github/workflows/eitaa-integration-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/eitaa-verify-init-data/**"
+      - "index.html"
+      - ".github/workflows/eitaa-integration-tests.yml"
+
+jobs:
+  verify-init-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Eitaa initData validation tests
+        run: node --test supabase/functions/eitaa-verify-init-data/auth.test.mjs
+      - name: Check Edge Function TypeScript syntax
+        run: node --experimental-strip-types --check supabase/functions/eitaa-verify-init-data/index.ts
