@@ -14,6 +14,12 @@ Integrate the existing Hamyarak web app as an Eitaa mini app without creating a 
 - Add a Supabase Edge Function source that validates raw `initData` server-side with the official HMAC-SHA256 procedure, an allow-listed CORS origin, request-size limits, and a one-hour freshness window.
 - Add Node tests for the official Eitaa documentation signature vector, valid signatures, tampering, stale/future timestamps, and missing server token; all six tests pass.
 
+## Client verification probe (test branch)
+
+- When the official Eitaa WebApp SDK is available, the client reads only the documented raw `WebApp.initData` value and posts it to the test project's `eitaa-verify-init-data` Edge Function.
+- The raw value is sent only in the HTTPS request body; it is not logged, persisted, or rendered. The client displays a short verification status and leaves email/password sign-in unchanged.
+- This probe is deliberately pointed at the `Hamyarak-Restore-Test` project and must not be merged into production until a real Eitaa WebView run confirms the verifier response and the sandbox token's validity.
+
 ## Explicitly not implemented yet
 
 - Supabase session issuance or Eitaa-to-Hamyarak account linking.
