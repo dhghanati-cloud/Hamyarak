@@ -2379,6 +2379,47 @@ window.sbClient = window.supabase.createClient(
   } catch (error) {
     console.warn('Hamyarak Eitaa SDK initialization:', error);
   }
+
+  // Verify raw Eitaa initData on the test Supabase project. Never persist or log it.
+  const status = document.createElement('div');
+  status.id = 'eitaa-initdata-status';
+  status.dir = 'rtl';
+  status.style.cssText = 'display:block;margin:12px 18px;padding:10px 13px;border:1px solid #dce8ee;border-radius:12px;background:#f7fbfc;color:#526477;font:12px/1.8 Tahoma,Arial,sans-serif';
+  status.textContent = 'در حال بررسی امن هویت ایتا…';
+  const main = document.querySelector('main');
+  if (main) main.prepend(status);
+  else document.body.prepend(status);
+
+  const initData = typeof webApp.initData === 'string' ? webApp.initData : '';
+  if (!initData) {
+    status.textContent = 'اطلاعات ورود ایتا در این اجرا در دسترس نیست؛ ورود با حساب همیارک همچنان فعال است.';
+    status.style.borderColor = '#e8d9b2';
+    return;
+  }
+
+  fetch('https://jaiuvdmdfodrrdqztpke.supabase.co/functions/v1/eitaa-verify-init-data', {
+    method: 'POST',
+    mode: 'cors',
+    credentials: 'omit',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ initData })
+  }).then(async (response) => {
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok || result.verified !== true) {
+      status.textContent = 'اعتبارسنجی هویت ایتا موفق نشد؛ ورود با حساب همیارک همچنان فعال است.';
+      status.style.borderColor = '#e8c5c5';
+      return;
+    }
+    status.textContent = 'هویت ایتا با موفقیت در سرور آزمایشی تأیید شد. هنوز به حساب همیارک متصل نشده است.';
+    status.style.borderColor = '#b9dfd4';
+    status.style.background = '#f2fbf7';
+  }).catch(() => {
+    status.textContent = 'ارتباط با سرور آزمایشی اعتبارسنجی برقرار نشد؛ ورود با حساب همیارک همچنان فعال است.';
+    status.style.borderColor = '#e8c5c5';
+  });
 })();
 </script>
 </body>
