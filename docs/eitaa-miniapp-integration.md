@@ -12,7 +12,7 @@ Integrate the existing Hamyarak web app as an Eitaa mini app without creating a 
 - Preserve normal-browser behavior when the Eitaa SDK is unavailable.
 - Do not read, persist, or trust `initDataUnsafe` in the browser.
 - Add a Supabase Edge Function source that validates raw `initData` server-side with the official HMAC-SHA256 procedure, an allow-listed CORS origin, request-size limits, and a one-hour freshness window.
-- Add Node tests for valid signatures, tampering, stale/future timestamps, and missing server token; all five tests pass.
+- Add Node tests for the official Eitaa documentation signature vector, valid signatures, tampering, stale/future timestamps, and missing server token; all six tests pass.
 
 ## Explicitly not implemented yet
 
